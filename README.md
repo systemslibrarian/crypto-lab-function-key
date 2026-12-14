@@ -13,6 +13,9 @@ Inner Products* (PKC 2015; [ePrint 2015/017](https://eprint.iacr.org/2015/017)),
 3.1** — the DDH-based construction, implemented here over **ristretto255**
 ([RFC 9496](https://www.rfc-editor.org/rfc/rfc9496.html)).
 
+The final **Challenge** runs student-written Python against a fresh encrypted vector and measures
+whether four authorized functional outputs recover its four signed coordinates exactly.
+
 Functional encryption adds a middle setting between "you hold the key and see everything" and
 "you don't and see nothing": the authority can issue a key that answers exactly one question
 about the encrypted data. Here that question is a weighted sum. Encrypt a vector `x`; a key for
@@ -76,7 +79,19 @@ about, and no stage depends on a control hidden in another one.
    correctly.
 
 **Evidence** — the seeded fixtures (including one that is wrong on purpose), the ABE/IPFE/FHE
-comparison, the honesty panel, the negative claim with its exhibit, and the primary sources.
+comparison, the honesty panel, and the negative claim with its exhibit.
+
+**Challenge** — write `recover(oracle) -> bytes` in Python. Each fresh trial encrypts a uniformly
+sampled four-coordinate vector with fresh ABDP15 setup and encryption randomness. The program may
+request four bounded functional keys; each answer is produced by the real KeyDer/Decrypt path and
+its bounded discrete log. Returning the four exact signed one-byte coordinates wins only when they
+also agree with every issued inner product. Four basis queries recover every trial; a no-query
+uniform guess wins with probability `19^-4`. That is authorized functionality revealing the input,
+not a break of the selective-security theorem.
+
+The visible **Further reading** section after the exhibits pins five sources and maps each one to
+the stage it supports: ABDP15, the ALS16 and ABCP16 adaptive-security follow-ups, the Boneh–Sahai–
+Waters FE definitions, and RFC 9496 for ristretto255.
 
 ## When to Use It
 
@@ -204,6 +219,9 @@ npm run test:a11y    # axe WCAG 2.1 A/AA gate against the production build
 npm run test:claims  # the claims suite -- does the page tell the truth
 npm run test:e2e     # functional flows, desktop + mobile viewport
 npm run test:e2e:all # everything Playwright runs
+npm run test:challenge           # Python runtime, exact recovery, reading, axe
+npm run test:challenge-mutations # 15 production-artifact Challenge mutations
+python3 -m unittest discover -s python/tests
 node scripts/make-og.mjs   # regenerate public/og.png (uses the installed Chromium)
 ```
 
@@ -212,6 +230,11 @@ every sibling lab in the fleet and against the catalog's own port registry. `vit
 serves what is already in `dist/`, so the build is in front of the server deliberately: without it
 a failing build leaves the previous good bundle in place and the whole suite passes green against
 source that no longer compiles.
+
+The downloadable `python/` kit has no third-party dependencies. It contains the mirrored oracle,
+CLI game runner, shared fixture, starter, disclosed basis-vector solution and eight unit tests.
+Run `python3 python/run_game.py python/solutions/basis_recovery.py --trials 10` to reproduce the
+browser contract locally.
 
 ## Related Demos
 
@@ -228,6 +251,17 @@ source that no longer compiles.
 - [Paillier Gate](https://systemslibrarian.github.io/crypto-lab-paillier-gate/) — the cryptosystem
   behind ALS16's DCR-based inner-product scheme, which evaluates inner products modulo `N = pq`
   rather than as bounded integers.
+
+## Primary Sources
+
+- **Cross the authorization line, Ask one question, Decode, Accumulate, and Challenge.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” *Lecture Notes in Computer Science*, 2015, pp. 733–751. [doi:10.1007/978-3-662-46447-2_33](https://doi.org/10.1007/978-3-662-46447-2_33) — the DDH construction, correctness equation and selective-security boundary. Catalog `EP2015-0017`.
+- **Cross the authorization line.** Shweta Agrawal, Benoît Libert and Damien Stehlé, “Fully Secure Functional Encryption for Inner Products, from Standard Assumptions,” *Lecture Notes in Computer Science*, 2016, pp. 333–362. [doi:10.1007/978-3-662-53015-3_12](https://doi.org/10.1007/978-3-662-53015-3_12) — later adaptive constructions rather than a stronger proof of ABDP15. Catalog `EP2015-0608`.
+- **Cross the authorization line.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Better Security for Functional Encryption for Inner Product Evaluations,” *IACR Cryptology ePrint Archive*, Report 2016/011, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/011) — the original authors' generic adaptive-security follow-up. Catalog `EP2016-0011`.
+- **Ask one question, Accumulate, and Challenge.** Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” *Lecture Notes in Computer Science*, 2011, pp. 253–273. [doi:10.1007/978-3-642-19571-6_16](https://doi.org/10.1007/978-3-642-19571-6_16) — the definitions separating permitted outputs from what remains hidden. Catalog `EP2010-0543`.
+- **Decode and Evidence.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley and F. Valsorda, “The ristretto255 and decaf448 Groups,” RFC 9496, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496) — the concrete group encodings and Appendix A vectors. Catalog `CL18998`.
+
+DOI metadata was checked on 13 December 2026. The page and Challenge card render from
+`src/reading.ts`; this README list preserves the same first-use order.
 
 ## Build & Verify
 
@@ -268,8 +302,9 @@ pinned to an A.1 encoding or reached by negation.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `npm test` (Vitest) | **184** | RFC 9496 A.1/A.2/A.3 KATs, ABDP15 correctness, BSGS boundaries and cost law, exact rational and mod-ℓ algebra, reconstruction, master-secret recovery, rank refusal, full-vector recovery by basis keys, and candidate generation across **all 15 key subsets and all 24 request orders** |
+| `npm test` (Vitest) | **194** | RFC 9496 A.1/A.2/A.3 KATs, ABDP15 correctness, BSGS boundaries and cost law, exact rational and mod-ℓ algebra, reconstruction, master-secret recovery, Challenge contract and reading pins, rank refusal, full-vector recovery by basis keys, and candidate generation across **all 15 key subsets and all 24 request orders** |
 | `e2e/claims.spec.ts` | **34** | invariants 1–9 rendered on the page, by independent re-derivation; the staged-decrypt state machine and its stale-answer guard; the measured cost chart vs the closed form; every stage-3 request order; the issuance gate; §4.1d negative claim; `[hidden]` probe; URL/back-forward navigation; retirement and no-op guards |
+| Challenge + reading browser specs | **4** | shared panel/order/release pins, lazy runtime and deep links; exact recovery and lifecycle; production axe scan; visible pinned Further reading order |
 | `e2e/a11y.spec.ts` | **2** | the axe WCAG 2.1 A/AA gate across ~40 driven states — including every disclosure, opened by clicking its summary — at desktop and 380px |
 | `e2e/flows.spec.ts` | **16 × 2** | one functional scenario per stage, plus a responsiveness budget at the maximum bound and a layout check at 390/768/1440px, at desktop and on a mobile viewport |
 
@@ -305,6 +340,12 @@ build still succeeding and the bundle hash moving — **17 mutations, 17 bite**,
 the a11y gate's own WCAG 1.4.11 oracle and one that reintroduces each of the defects listed below.
 See [`MUTATIONS.md`](MUTATIONS.md) for the log, and for the ones that had to be redesigned because
 the first attempt proved nothing.
+
+The Challenge has a separate Tier A ledger: **15 production mutations, 15 killed**, covering its
+dimension and budgets, input validation, real bounded IPFE path, every recovery win condition,
+return width and info schema. Each mutation changed the built artifact and failed its named owner;
+the script then restored the exact source and artifact hash. Evidence is recorded in
+`mutation-evidence-challenge.json`.
 
 ### Four defects found by review and fixed at the root
 

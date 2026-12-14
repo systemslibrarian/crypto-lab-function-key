@@ -226,7 +226,7 @@ test('evidence: fixtures, comparison and honesty are all present', async ({ page
 test('every stage is reachable by keyboard alone, with arrow keys', async ({ page }) => {
   await page.getByRole('tab', { name: /Ask one question/ }).focus();
   const seen: string[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     const active = await page.evaluate(
       () => document.activeElement?.getAttribute('aria-controls') ?? '',
     );
@@ -234,10 +234,10 @@ test('every stage is reachable by keyboard alone, with arrow keys', async ({ pag
     await expect(page.locator(`#${active}`)).not.toBeEmpty();
     await page.keyboard.press('ArrowRight');
   }
-  expect(new Set(seen).size, 'arrow keys must reach all five panels').toBe(5);
+  expect(new Set(seen).size, 'arrow keys must reach all six panels').toBe(6);
 
   await page.keyboard.press('End');
-  await expect(page.getByRole('tab', { name: /Evidence/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: /Challenge/ })).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Home');
   await expect(page.getByRole('tab', { name: /Ask one question/ })).toHaveAttribute(
     'aria-selected',
@@ -288,6 +288,7 @@ for (const [label, width, height] of [
       [/Watch knowledge/, '#panel-accumulate'],
       [/Cross the authorization/, '#panel-cross'],
       [/Evidence/, '#panel-evidence'],
+      [/Challenge/, '#panel-challenge'],
     ];
 
     for (const [name, id] of stages) {

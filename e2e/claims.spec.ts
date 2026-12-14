@@ -795,6 +795,7 @@ test('the pager walks every stage forward and back', async ({ page }) => {
     /Watch knowledge/,
     /Cross the authorization/,
     /Evidence/,
+    /Challenge/,
   ];
   await expect(page.locator('#btn-prev')).toBeDisabled();
   for (let i = 1; i < titles.length; i++) {

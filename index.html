@@ -179,9 +179,9 @@
   })();
 </script>
     <div id="app" tabindex="-1">
-      <div class="cl-hero">
+      <div class="cl-hero" role="region" aria-labelledby="function-key-title">
         <div class="cl-hero-main">
-          <h1 class="cl-hero-title">Function Key</h1>
+          <h1 class="cl-hero-title" id="function-key-title">Function Key</h1>
           <p class="cl-hero-sub">Inner-product functional encryption · DDH (ABDP15) · ristretto255</p>
           <p class="cl-hero-desc">
             Encrypt a vector, hand out a key that answers one question about it — the weighted
@@ -189,7 +189,7 @@
             what happens once you have handed out enough of them.
           </p>
         </div>
-        <aside class="cl-hero-why" aria-label="Why it matters">
+        <div class="cl-hero-why" role="note" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
           <p class="cl-hero-why-text">
             Releasing a statistic without releasing the records is the shape of almost every real
@@ -198,8 +198,12 @@
             those keys is deciding, one key at a time, how much of the plaintext it has already
             given away — and there is a point past which it has given away all of it.
           </p>
-        </aside>
+        </div>
       </div>
+
+      <aside class="challenge-callout" aria-label="Challenge entry">
+        <a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a>
+      </aside>
 
       <!--
         The scenario bar renders here, immediately under the hero, so the first
@@ -219,6 +223,7 @@
           <button class="tab-btn" role="tab" id="tab-accumulate" aria-selected="false" aria-controls="panel-accumulate" data-panel="accumulate" tabindex="-1"><span class="tab-n">3</span> Watch knowledge accumulate</button>
           <button class="tab-btn" role="tab" id="tab-cross" aria-selected="false" aria-controls="panel-cross" data-panel="cross" tabindex="-1"><span class="tab-n">4</span> Cross the authorization line</button>
           <button class="tab-btn tab-evidence" role="tab" id="tab-evidence" aria-selected="false" aria-controls="panel-evidence" data-panel="evidence" tabindex="-1">Evidence</button>
+          <button class="tab-btn tab-challenge" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1">Challenge</button>
         </div>
       </nav>
 
@@ -228,12 +233,17 @@
         <section id="panel-accumulate" class="panel" role="tabpanel" aria-labelledby="tab-accumulate" tabindex="0" hidden></section>
         <section id="panel-cross" class="panel" role="tabpanel" aria-labelledby="tab-cross" tabindex="0" hidden></section>
         <section id="panel-evidence" class="panel" role="tabpanel" aria-labelledby="tab-evidence" tabindex="0" hidden></section>
+        <section id="panel-challenge" class="panel challenge-shell" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden>
+          <div id="challenge"></div>
+        </section>
       </main>
 
       <nav class="stage-pager" aria-label="Stage navigation">
         <button class="btn" type="button" id="btn-prev">Previous</button>
         <button class="btn btn-primary" type="button" id="btn-next">Next</button>
       </nav>
+
+      <section id="lecture-reading" class="reading-shell reading-section" aria-labelledby="lecture-reading-title"></section>
 
       <footer class="scripture-footer">
         <p class="footer-links">

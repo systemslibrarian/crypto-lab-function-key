@@ -117,6 +117,47 @@ body {
   outline: none;
 }
 
+.challenge-shell {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+#challenge.student-workspace {
+  --student-accent-ink: var(--ink-on-fill);
+  border-radius: var(--radius);
+}
+
+.reading-section {
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.reading-section h2 {
+  margin-top: 0;
+}
+
+.reading-list {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.35rem;
+}
+
+.reading-refs {
+  display: block;
+  color: var(--accent-live);
+  font-weight: 700;
+}
+
+.reading-why {
+  margin: 0.35rem 0 0;
+  color: var(--text-dim);
+}
+
 /* Base element rules are scoped to #app so they never fight the always-dark
    .cl-topbar, which styles itself. */
 #app p {
@@ -254,6 +295,7 @@ body {
 @media (max-width: 640px) {
   .cl-hero {
     flex-direction: column;
+    margin-bottom: 0.75rem;
   }
   .cl-hero-main {
     flex-basis: auto;

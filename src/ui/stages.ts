@@ -1158,35 +1158,9 @@ function renderHonesty(state: LabState): string {
     ) +
     `</div>` +
     `<div class="card">` +
-    `<h3>Primary sources</h3>` +
-    `<ul>` +
-    `<li>Abdalla, Bourse, De Caro, Pointcheval, <em>Simple Functional Encryption Schemes for ` +
-    `Inner Products</em>, PKC 2015; ` +
-    `<a href="https://eprint.iacr.org/2015/017" target="_blank" rel="noopener noreferrer">ePrint 2015/017</a> ` +
-    `&mdash; Construction 3.1 and Theorem 3.2, the scheme built here.</li>` +
-    `<li>Agrawal, Libert, Stehl&eacute;, <em>Fully Secure Functional Encryption for Inner ` +
-    `Products, from Standard Assumptions</em>, CRYPTO 2016; ` +
-    `<a href="https://eprint.iacr.org/2015/608" target="_blank" rel="noopener noreferrer">ePrint 2015/608</a> ` +
-    `&mdash; adaptive security, from new constructions rather than a stronger proof of this ` +
-    `one. Two escapes from the bounded-integer restriction, not one: its <strong>LWE</strong> ` +
-    `schemes evaluate inner products modulo a prime <em>p</em> &mdash; its abstract calls ` +
-    `ABDP15 &ldquo;restricted to evaluations of integer inner products of short integer ` +
-    `vectors&rdquo; &mdash; and its <strong>Paillier</strong>/DCR solution evaluates them ` +
-    `modulo an RSA integer <em>N</em> = <em>pq</em>.</li>` +
-    `<li>Abdalla, Bourse, De Caro, Pointcheval, <em>Better Security for Functional Encryption ` +
-    `for Inner Product Evaluations</em>; ` +
-    `<a href="https://eprint.iacr.org/2016/011" target="_blank" rel="noopener noreferrer">ePrint 2016/011</a> ` +
-    `&mdash; the same authors' own adaptive-security follow-up, a generic construction ` +
-    `instantiated from ElGamal (DDH), Paillier/BCP (DCR) and Regev (LWE). Listed because ` +
-    `&ldquo;ABDP15 is not proven adaptively secure&rdquo; is true of the construction and ` +
-    `says nothing about the functionality.</li>` +
-    `<li>Boneh, Sahai, Waters, <em>Functional Encryption: Definitions and Challenges</em>, ` +
-    `TCC 2011, LNCS 6597, pp. 253&ndash;273; ` +
-    `<a href="https://eprint.iacr.org/2010/543" target="_blank" rel="noopener noreferrer">ePrint 2010/543</a> ` +
-    `&mdash; the definitions. The ePrint year (2010) differs from the conference year.</li>` +
-    `<li><a href="https://www.rfc-editor.org/rfc/rfc9496.html" target="_blank" rel="noopener noreferrer">RFC 9496</a> ` +
-    `&mdash; the group, and the Appendix A vectors the library is pinned against.</li>` +
-    `</ul>` +
+    `<h3>Source trail</h3>` +
+    `<p>The visible <a href="#lecture-reading">Further reading</a> section after the exhibits ` +
+    `lists the five source records, verified DOI links and the exact point each stage teaches.</p>` +
     `<p class="footnote">` +
     `Notation: ABDP15 writes the dimension as &#8467; and the group order as p. This lab follows ` +
     `RFC 9496 and writes the group order as &#8467;, calling the dimension n. Current settings: ` +

@@ -250,7 +250,13 @@ export async function assertListSemantics(page: Page): Promise<void> {
 export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    // Shared Python runs in a sandboxed opaque-origin iframe. Playwright init
+    // scripts also run there, where even reading `window.localStorage` raises
+    // a SecurityError. Test the origin before touching that property so the
+    // gate does not manufacture a pageerror while auditing the sandbox.
+    if (location.origin !== 'null') localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -264,7 +270,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // ── The page really rendered ────────────────────────────────────────────
   await expect(page.locator('main')).toHaveCount(1);
-  await expect(page.locator('.tab-btn')).toHaveCount(5);
+  await expect(page.locator('.tab-btn')).toHaveCount(6);
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toHaveText('Function Key');
 
@@ -965,9 +971,37 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await openDisclosures(page, '#panel-evidence', scanAt, 'evidence');
 
+  // ── Challenge: shared panel, one completed run and one fail-closed error ──
+  await openTab(page, /Challenge/, '#panel-challenge');
+  await expect(page.locator('#student-code')).toBeVisible();
+  await scanAt('challenge: Python editor and fresh result region');
+
+  await page.locator('#student-code').fill(`def recover(oracle) -> bytes:
+    info = oracle.info()
+    values = []
+    for index in range(info["n"]):
+        basis = [0] * info["n"]
+        basis[index] = 1
+        values.append(oracle.request(basis))
+    return bytes(value & 0xff for value in values)
+`);
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', {
+    timeout: 240_000,
+  });
+  await scanAt('challenge: exact recovery result');
+
+  await page.locator('#student-code').fill('def recover(oracle) -> bytes:\n    return (bytes(2), bytes(2))\n');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', {
+    timeout: 240_000,
+  });
+  await scanAt('challenge: wrong return type fails closed');
+
   // ── Pager and hover/focus states ────────────────────────────────────────
   await page.getByRole('button', { name: /^←/ }).click();
-  await expect(page.getByRole('tab', { name: /Cross the authorization/ })).toHaveAttribute(
+  await expect(page.getByRole('tab', { name: /Evidence/ })).toHaveAttribute(
     'aria-selected',
     'true'
   );

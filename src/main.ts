@@ -47,10 +47,15 @@ import {
   type LabState,
   type StageId,
 } from './ui/state';
+import { mountFunctionKeyChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
 const state: LabState = makeState();
 const searcher = new DlogSearcher();
-let active: StageId = 'ask';
+type PanelId = StageId | 'challenge';
+const PANELS: readonly PanelId[] = [...STAGES, 'challenge'];
+let active: PanelId = 'ask';
+let challengeMounted = false;
 
 /* ------------------------------------------------------------------ *
  * Rendering
@@ -83,6 +88,10 @@ function paintScenario(): void {
 }
 
 function paintStage(): void {
+  if (active === 'challenge') {
+    paintStageNav();
+    return;
+  }
   const host = document.getElementById(`panel-${active}`);
   if (host) {
     // Worker replies redraw the active panel while a reader may be using it.
@@ -106,21 +115,24 @@ function paintStage(): void {
 }
 
 function paintStageNav(): void {
-  const i = STAGES.indexOf(active);
+  const i = PANELS.indexOf(active);
+  const title = (id: PanelId): string => id === 'challenge' ? 'Challenge' : STAGE_TITLES[id];
   const prev = document.getElementById('btn-prev') as HTMLButtonElement | null;
   const next = document.getElementById('btn-next') as HTMLButtonElement | null;
   if (prev) {
     prev.disabled = i === 0;
-    prev.textContent = i === 0 ? 'Previous' : `← ${STAGE_TITLES[STAGES[i - 1]]}`;
+    prev.textContent = i === 0 ? 'Previous' : `← ${title(PANELS[i - 1]!)}`;
   }
   if (next) {
-    next.disabled = i === STAGES.length - 1;
+    next.disabled = i === PANELS.length - 1;
     next.textContent =
-      i === STAGES.length - 1 ? 'Next' : `${STAGE_TITLES[STAGES[i + 1]]} →`;
+      i === PANELS.length - 1 ? 'Next' : `${title(PANELS[i + 1]!)} →`;
   }
   const prog = document.getElementById('stage-progress');
   if (prog) {
-    prog.textContent = `Stage ${Math.min(i + 1, 4)} of 4${active === 'evidence' ? ' — plus evidence' : ''}`;
+    prog.textContent = active === 'challenge'
+      ? 'Challenge — after the four stages and evidence'
+      : `Stage ${Math.min(i + 1, 4)} of 4${active === 'evidence' ? ' — plus evidence' : ''}`;
   }
 }
 
@@ -167,9 +179,9 @@ function repaint(opts: { scenario?: boolean; stage?: boolean } = {}): void {
  * Stage navigation
  * ------------------------------------------------------------------ */
 
-function selectStage(id: StageId, opts: { focus?: boolean; push?: boolean } = {}): void {
+function selectStage(id: PanelId, opts: { focus?: boolean; push?: boolean } = {}): void {
   active = id;
-  for (const s of STAGES) {
+  for (const s of PANELS) {
     const btn = document.getElementById(`tab-${s}`);
     const panel = document.getElementById(`panel-${s}`);
     if (!btn || !panel) continue;
@@ -178,9 +190,21 @@ function selectStage(id: StageId, opts: { focus?: boolean; push?: boolean } = {}
     if (on) btn.removeAttribute('tabindex');
     else btn.setAttribute('tabindex', '-1');
     panel.hidden = !on;
-    if (!on) panel.innerHTML = '';
+    // The Challenge workspace owns long-lived worker and editor state. Hiding
+    // its tab must not delete its mount point or retire an in-flight run.
+    if (!on && s !== 'challenge') panel.innerHTML = '';
   }
-  paintStage();
+  if (id === 'challenge') {
+    if (!challengeMounted) {
+      const challenge = document.getElementById('challenge');
+      if (!challenge) throw new Error('Challenge mount point is missing.');
+      mountFunctionKeyChallenge(challenge);
+      challengeMounted = true;
+    }
+    paintStageNav();
+  } else {
+    paintStage();
+  }
 
   if (opts.push !== false && window.location.hash !== `#${id}`) {
     history.pushState({ stage: id }, '', `#${id}`);
@@ -188,8 +212,13 @@ function selectStage(id: StageId, opts: { focus?: boolean; push?: boolean } = {}
   if (opts.focus) document.getElementById(`tab-${id}`)?.focus();
 }
 
-function stageFromHash(): StageId {
+function stageFromHash(): PanelId {
   const h = window.location.hash.replace(/^#/, '');
+  if (h === 'student-adversary' || h === 'attack-challenge') {
+    history.replaceState(null, '', `${location.pathname}${location.search}#challenge`);
+    return 'challenge';
+  }
+  if (h === 'challenge' || h.startsWith('share=')) return 'challenge';
   return (STAGES as readonly string[]).includes(h) ? (h as StageId) : 'ask';
 }
 
@@ -255,32 +284,35 @@ function wireNav(): void {
   list?.addEventListener('click', (ev) => {
     const btn = (ev.target as HTMLElement | null)?.closest<HTMLElement>('[data-panel]');
     if (!btn) return;
-    selectStage(btn.dataset.panel as StageId);
+    selectStage(btn.dataset.panel as PanelId);
   });
 
   list?.addEventListener('keydown', (ev) => {
     const e = ev as KeyboardEvent;
-    const i = STAGES.indexOf(active);
+    const i = PANELS.indexOf(active);
     const go = (j: number): void => {
       e.preventDefault();
-      selectStage(STAGES[(j + STAGES.length) % STAGES.length], { focus: true });
+      selectStage(PANELS[(j + PANELS.length) % PANELS.length]!, { focus: true });
     };
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(i + 1);
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(i - 1);
     else if (e.key === 'Home') go(0);
-    else if (e.key === 'End') go(STAGES.length - 1);
+    else if (e.key === 'End') go(PANELS.length - 1);
   });
 
   document.getElementById('btn-prev')?.addEventListener('click', () => {
-    const i = STAGES.indexOf(active);
-    if (i > 0) selectStage(STAGES[i - 1]);
+    const i = PANELS.indexOf(active);
+    if (i > 0) selectStage(PANELS[i - 1]!);
   });
   document.getElementById('btn-next')?.addEventListener('click', () => {
-    const i = STAGES.indexOf(active);
-    if (i < STAGES.length - 1) selectStage(STAGES[i + 1]);
+    const i = PANELS.indexOf(active);
+    if (i < PANELS.length - 1) selectStage(PANELS[i + 1]!);
   });
 
   window.addEventListener('popstate', () => {
+    selectStage(stageFromHash(), { push: false });
+  });
+  window.addEventListener('hashchange', () => {
     selectStage(stageFromHash(), { push: false });
   });
 }
@@ -425,6 +457,9 @@ function wireStages(): void {
  * ------------------------------------------------------------------ */
 
 function boot(): void {
+  const reading = document.getElementById('lecture-reading');
+  if (!reading) throw new Error('Further reading mount point is missing.');
+  reading.innerHTML = readingSectionMarkup();
   paintScenario();
   wireNav();
   wireScenario();
