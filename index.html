@@ -217,13 +217,13 @@
 
       <nav class="stages-nav" aria-label="Stages">
         <p class="stage-progress" id="stage-progress" role="status" aria-live="polite">Stage 1 of 4</p>
-        <div class="tab-list" role="tablist" aria-label="Function Key stages">
-          <button class="tab-btn" role="tab" id="tab-ask" aria-selected="true" aria-controls="panel-ask" data-panel="ask"><span class="tab-n">1</span> Ask one question</button>
-          <button class="tab-btn" role="tab" id="tab-decode" aria-selected="false" aria-controls="panel-decode" data-panel="decode" tabindex="-1"><span class="tab-n">2</span> Decode the bounded answer</button>
-          <button class="tab-btn" role="tab" id="tab-accumulate" aria-selected="false" aria-controls="panel-accumulate" data-panel="accumulate" tabindex="-1"><span class="tab-n">3</span> Watch knowledge accumulate</button>
-          <button class="tab-btn" role="tab" id="tab-cross" aria-selected="false" aria-controls="panel-cross" data-panel="cross" tabindex="-1"><span class="tab-n">4</span> Cross the authorization line</button>
-          <button class="tab-btn tab-evidence" role="tab" id="tab-evidence" aria-selected="false" aria-controls="panel-evidence" data-panel="evidence" tabindex="-1">Evidence</button>
-          <button class="tab-btn tab-challenge" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1">Challenge</button>
+        <div class="tab-list exhibit-strip" role="tablist" aria-label="Function Key stages">
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-ask" aria-selected="true" aria-controls="panel-ask" data-panel="ask"><span class="exhibit-strip-num" aria-hidden="true">01</span> Ask one question</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-decode" aria-selected="false" aria-controls="panel-decode" data-panel="decode" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">02</span> Decode the bounded answer</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-accumulate" aria-selected="false" aria-controls="panel-accumulate" data-panel="accumulate" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">03</span> Watch knowledge accumulate</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-cross" aria-selected="false" aria-controls="panel-cross" data-panel="cross" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">04</span> Cross the authorization line</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-evidence" aria-selected="false" aria-controls="panel-evidence" data-panel="evidence" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">05</span> Evidence</button>
+          <button class="tab-btn exhibit-strip-item" role="tab" id="tab-challenge" aria-selected="false" aria-controls="panel-challenge" data-panel="challenge" tabindex="-1"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</button>
         </div>
       </nav>
 
@@ -236,12 +236,12 @@
         <section id="panel-challenge" class="panel challenge-shell" role="tabpanel" aria-labelledby="tab-challenge" tabindex="0" hidden>
           <div id="challenge"></div>
         </section>
-      </main>
 
-      <nav class="stage-pager" aria-label="Stage navigation">
-        <button class="btn" type="button" id="btn-prev">Previous</button>
-        <button class="btn btn-primary" type="button" id="btn-next">Next</button>
-      </nav>
+        <nav class="stage-pager" aria-label="Stage navigation">
+          <button class="btn" type="button" id="btn-prev">Previous</button>
+          <button class="btn btn-primary" type="button" id="btn-next">Next</button>
+        </nav>
+      </main>
 
       <!-- BEGIN GENERATED FURTHER READING -->
 

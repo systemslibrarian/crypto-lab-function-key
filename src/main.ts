@@ -284,6 +284,10 @@ function wireNav(): void {
     const btn = (ev.target as HTMLElement | null)?.closest<HTMLElement>('[data-panel]');
     if (!btn) return;
     selectStage(btn.dataset.panel as PanelId);
+    // A click shows the panel from its top, just under the site header (the
+    // panel's scroll-margin-top). Only on a click: arrow keys keep the focused
+    // tab in view, and the first load does not scroll at all.
+    document.getElementById(`panel-${btn.dataset.panel}`)?.scrollIntoView({ block: 'start' });
   });
 
   list?.addEventListener('keydown', (ev) => {
