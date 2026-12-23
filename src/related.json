@@ -1,0 +1,8 @@
+[
+  { "id": "elgamal-plain", "title": "ElGamal Plain" },
+  { "id": "attribute-gate", "title": "Attribute Gate" },
+  { "id": "paillier-gate", "title": "Paillier Gate" },
+  { "id": "curve-lens", "title": "Curve Lens" },
+  { "id": "fhe-arena", "title": "FHE Arena" },
+  { "id": "ckks-lab", "title": "CKKS Lab" }
+]

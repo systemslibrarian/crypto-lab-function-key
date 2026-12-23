@@ -1159,8 +1159,8 @@ function renderHonesty(state: LabState): string {
     `</div>` +
     `<div class="card">` +
     `<h3>Source trail</h3>` +
-    `<p>The visible <a href="#lecture-reading">Further reading</a> section after the exhibits ` +
-    `lists the five source records, verified DOI links and the exact point each stage teaches.</p>` +
+    `<p>The visible <a href="#further-reading">Further reading</a> section after the exhibits ` +
+    `lists the source records, verified DOI links and the exact point each stage teaches.</p>` +
     `<p class="footnote">` +
     `Notation: ABDP15 writes the dimension as &#8467; and the group order as p. This lab follows ` +
     `RFC 9496 and writes the group order as &#8467;, calling the dimension n. Current settings: ` +

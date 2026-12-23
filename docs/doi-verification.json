@@ -1,0 +1,141 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "One record per DOI entry in src/reading.json. Metadata from OpenAlex (Crossref and doi.org cannot be fetched from the checking machine); title, year and first author compared with the Master Catalog row named by catalogId.",
+  "records": [
+    {
+      "doi": "10.1007/978-3-662-46447-2_33",
+      "title": "Simple Functional Encryption Schemes for Inner Products",
+      "authors": [
+        "Michel Ferreira Abdalla",
+        "Florian Bourse",
+        "Angelo De",
+        "David Pointcheval"
+      ],
+      "year": 2015,
+      "venue": "Lecture notes in computer science",
+      "pages": "733–751",
+      "volume": "9020",
+      "catalogId": "EP2015-0017",
+      "citation": "Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-46447-2_33",
+      "catalogYearAtCheck": 2015,
+      "catalogIdentityStatus": "DOI, title and first author Michel Abdalla matched the Master Catalog row (2015). Entry carried over unchanged from the earlier list (checked 2026-12-13); rechecked against OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1007/978-3-662-46447-2_35",
+      "title": "On the Practical Security of Inner Product Functional Encryption",
+      "authors": [
+        "Shashank Agrawal",
+        "Shweta Agrawal",
+        "Saikrishna Badrinarayanan",
+        "Abishek Kumarasubramanian",
+        "Manoj Prabhakaran",
+        "Amit Sahai"
+      ],
+      "year": 2015,
+      "venue": "Lecture notes in computer science",
+      "pages": "777–798",
+      "catalogId": "CL16746",
+      "citation": "Shashank Agrawal, Shweta Agrawal, Saikrishna Badrinarayanan, Abishek Kumarasubramanian, Manoj Prabhakaran and Amit Sahai, “On the Practical Security of Inner Product Functional Encryption,” Lecture Notes in Computer Science, 2015, pp. 777–798.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-46447-2_35",
+      "catalogYearAtCheck": 2015,
+      "catalogIdentityStatus": "DOI, title and first author Shashank Agrawal matched the Master Catalog row (2015). OpenAlex has no abstract, so the note says only what the title states about the paper and connects it to the stages."
+    },
+    {
+      "doi": "10.1007/978-3-662-53015-3_12",
+      "title": "Fully Secure Functional Encryption for Inner Products, from Standard Assumptions",
+      "authors": [
+        "Shweta Agrawal",
+        "Benoît Libert",
+        "Damien Stehlé"
+      ],
+      "year": 2016,
+      "venue": "Lecture notes in computer science",
+      "pages": "333–362",
+      "volume": "9816",
+      "catalogId": "EP2015-0608",
+      "citation": "Shweta Agrawal, Benoît Libert and Damien Stehlé, “Fully Secure Functional Encryption for Inner Products, from Standard Assumptions,” Lecture Notes in Computer Science, 2016, pp. 333–362.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-53015-3_12",
+      "catalogYearAtCheck": 2015,
+      "catalogIdentityStatus": "DOI, title and first author Shweta Agrawal matched the Master Catalog row; OpenAlex gives 2016, the catalog row 2015 (the citation keeps 2016). Entry carried over unchanged from the earlier list (checked 2026-12-13); rechecked against OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1007/978-3-642-19571-6_16",
+      "title": "Functional Encryption: Definitions and Challenges",
+      "authors": [
+        "Dan Boneh",
+        "Amit Sahai",
+        "Brent R. Waters"
+      ],
+      "year": 2011,
+      "venue": "Lecture notes in computer science",
+      "pages": "253–273",
+      "catalogId": "EP2010-0543",
+      "citation": "Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-642-19571-6_16",
+      "catalogYearAtCheck": 2010,
+      "catalogIdentityStatus": "DOI, title and first author Dan Boneh matched the Master Catalog row; OpenAlex gives 2011, the catalog row 2010 (the citation keeps 2011). Entry carried over unchanged from the earlier list (checked 2026-12-13); rechecked against OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1090/s0025-5718-1978-0491431-9",
+      "title": "Monte Carlo Methods for Index Computation (mod p)",
+      "authors": [
+        "John M. Pollard"
+      ],
+      "year": 1978,
+      "venue": "Mathematics of Computation",
+      "pages": "918–924",
+      "volume": "32",
+      "issue": "143",
+      "catalogId": "CL18614",
+      "citation": "John M. Pollard, “Monte Carlo Methods for Index Computation (mod p),” Mathematics of Computation, vol. 32, no. 143, 1978, pp. 918–924.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1090/s0025-5718-1978-0491431-9",
+      "catalogYearAtCheck": 1978,
+      "catalogIdentityStatus": "DOI, title and first author John M. Pollard matched the Master Catalog row (1978). The note follows the OpenAlex abstract (the kangaroo method: an index known to lie in an interval of width w in O(w^(1/2)) operations, without complete certainty of success)."
+    },
+    {
+      "doi": "10.17487/RFC9496",
+      "title": "The ristretto255 and decaf448 Groups",
+      "authors": [
+        "Henry de Valence",
+        "Jack Grigg",
+        "Mike Hamburg",
+        "Isis Lovecruft",
+        "George Tankersley",
+        "Filippo Valsorda"
+      ],
+      "year": 2023,
+      "venue": "RFC Series",
+      "catalogId": "CL18998",
+      "citation": "H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley and F. Valsorda, “The ristretto255 and decaf448 Groups,” RFC 9496, 2023.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.17487/RFC9496",
+      "catalogYearAtCheck": 2023,
+      "catalogIdentityStatus": "DOI, title and first author Henry de Valence matched the Master Catalog row (2023). Entry carried over unchanged from the earlier list (checked 2026-12-13); rechecked against OpenAlex on 2026-12-23."
+    },
+    {
+      "doi": "10.1007/978-3-662-54388-7_2",
+      "title": "CCA-Secure Inner-Product Functional Encryption from Projective Hash Functions",
+      "authors": [
+        "Fabrice Benhamouda",
+        "Florian Bourse",
+        "Helger Lipmaa"
+      ],
+      "year": 2017,
+      "venue": "Lecture notes in computer science",
+      "pages": "36–66",
+      "volume": "10175",
+      "catalogId": "EP2017-0038",
+      "citation": "Fabrice Benhamouda, Florian Bourse and Helger Lipmaa, “CCA-Secure Inner-Product Functional Encryption from Projective Hash Functions,” Lecture Notes in Computer Science, 2017, pp. 36–66.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-662-54388-7_2",
+      "catalogYearAtCheck": 2017,
+      "catalogIdentityStatus": "DOI, title and first author Fabrice Benhamouda matched the Master Catalog row (2017). OpenAlex has no abstract, so the note says only what the title states about the paper and connects it to the Evidence stage."
+    }
+  ]
+}

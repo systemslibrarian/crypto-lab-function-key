@@ -89,9 +89,11 @@ also agree with every issued inner product. Four basis queries recover every tri
 uniform guess wins with probability `19^-4`. That is authorized functionality revealing the input,
 not a break of the selective-security theorem.
 
-The visible **Further reading** section after the exhibits pins five sources and maps each one to
-the stage it supports: ABDP15, the ALS16 and ABCP16 adaptive-security follow-ups, the Boneh–Sahai–
-Waters FE definitions, and RFC 9496 for ristretto255.
+The visible **Further reading** section after the exhibits pins eight sources and names the
+stages each one supports: ABDP15 and a study of its practical security from the same proceedings,
+the ALS16 and ABCP16 adaptive-security follow-ups, the Boneh–Sahai–Waters FE definitions,
+Pollard’s interval discrete-log method, RFC 9496 for ristretto255, and a chosen-ciphertext-secure
+inner-product construction from projective hash functions.
 
 ## When to Use It
 
@@ -236,32 +238,35 @@ CLI game runner, shared fixture, starter, disclosed basis-vector solution and ei
 Run `python3 python/run_game.py python/solutions/basis_recovery.py --trials 10` to reproduce the
 browser contract locally.
 
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Cross the authorization line, Ask one question, Decode the bounded answer, Watch knowledge accumulate, Challenge.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751. [doi:10.1007/978-3-662-46447-2_33](https://doi.org/10.1007/978-3-662-46447-2_33). Cross the authorization line: The construction makes each functional key a linear equation in the master secret, so a basis of keys determines that secret. Ask one question: The DDH-based construction defines the inner-product scheme and the one-functional-key answer shown in this stage. Decode the bounded answer: The decryption equation first yields a group element and then requires a bounded discrete-log recovery of the integer answer. Watch knowledge accumulate: The selective game restricts requested functions to equal outputs on both challenge messages; independent outputs can still determine the message. Challenge: The construction and its correctness equation explain why four basis functional keys reveal all four encrypted coordinates.
+- **Watch knowledge accumulate, Challenge.** Shashank Agrawal, Shweta Agrawal, Saikrishna Badrinarayanan, Abishek Kumarasubramanian, Manoj Prabhakaran and Amit Sahai, “On the Practical Security of Inner Product Functional Encryption,” Lecture Notes in Computer Science, 2015, pp. 777–798. [doi:10.1007/978-3-662-46447-2_35](https://doi.org/10.1007/978-3-662-46447-2_35). Watch knowledge accumulate: A study of how secure inner-product functional encryption is in practice, as its title says, from the same proceedings as the construction; read it beside this stage, where each issued key’s answer narrows the set of plaintexts still consistent with what was released. Challenge: Your program is the simplest case of that question: four independent authorized answers recover the whole encrypted vector.
+- **Cross the authorization line.** Shweta Agrawal, Benoît Libert and Damien Stehlé, “Fully Secure Functional Encryption for Inner Products, from Standard Assumptions,” Lecture Notes in Computer Science, 2016, pp. 333–362. [doi:10.1007/978-3-662-53015-3_12](https://doi.org/10.1007/978-3-662-53015-3_12). Cross the authorization line: The later constructions provide adaptive security without turning this selective construction into an adaptive one.
+- **Cross the authorization line.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Better Security for Functional Encryption for Inner Product Evaluations,” IACR Cryptology ePrint Archive, Report 2016/011, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/011). Cross the authorization line: The original authors’ follow-up gives generic adaptive constructions under several assumptions; it replaces rather than re-proves this construction.
+- **Ask one question, Watch knowledge accumulate, Challenge.** Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273. [doi:10.1007/978-3-642-19571-6_16](https://doi.org/10.1007/978-3-642-19571-6_16). Ask one question: The security definitions distinguish permitted function outputs from information the scheme is meant to hide. Watch knowledge accumulate: The general framework explains why the released functions, rather than an informal one-answer slogan, define what is authorized. Challenge: The definitions keep the result scoped to authorized functionality rather than mislabeling full reconstruction as a proof break.
+- **Decode the bounded answer.** John M. Pollard, “Monte Carlo Methods for Index Computation (mod p),” Mathematics of Computation, vol. 32, no. 143, 1978, pp. 918–924. [doi:10.1090/s0025-5718-1978-0491431-9](https://doi.org/10.1090/s0025-5718-1978-0491431-9). Decode the bounded answer: Pollard’s second method, which he describes as catching kangaroos, computes a discrete logarithm modulo a prime that is known to lie in an interval of width W in about the square root of W operations, though without complete certainty of success: the square-root cost this stage measures for baby-step giant-step.
+- **Decode the bounded answer, Evidence.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley and F. Valsorda, “The ristretto255 and decaf448 Groups,” RFC 9496, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496). Decode the bounded answer: Appendix A supplies the concrete group encodings and vectors that pin the lab’s ristretto255 arithmetic. Evidence: Use the published encoding and map vectors to audit the concrete group layer separately from the locally derived IPFE fixtures.
+- **Evidence.** Fabrice Benhamouda, Florian Bourse and Helger Lipmaa, “CCA-Secure Inner-Product Functional Encryption from Projective Hash Functions,” Lecture Notes in Computer Science, 2017, pp. 36–66. [doi:10.1007/978-3-662-54388-7_2](https://doi.org/10.1007/978-3-662-54388-7_2). Evidence: An inner-product functional encryption scheme secure against chosen-ciphertext attacks, built from projective hash functions, as its title says; read it after the negative claim here, where this lab’s chosen-plaintext-secure scheme lets anyone combine two ciphertexts into a valid ciphertext of their sum while no check fails.
+
+<!-- END GENERATED FURTHER READING -->
+
 ## Related Demos
 
-- [ElGamal Plain](https://systemslibrarian.github.io/crypto-lab-elgamal-plain/) — the DDH-based
-  encryption this construction sits on. Start here if `g^{ab}` vs random is new.
-- [Curve Lens](https://systemslibrarian.github.io/crypto-lab-curve-lens/) — elliptic-curve group
-  structure, by eye.
-- [Attribute Gate](https://systemslibrarian.github.io/crypto-lab-attribute-gate/) — FAME CP-ABE
-  over BLS12-381. Controls *whether* the plaintext is released, and leads on collusion resistance.
-  The nearest neighbour to this lab and the sharpest contrast with it.
-- [FHE Arena](https://systemslibrarian.github.io/crypto-lab-fhe-arena/) and
-  [CKKS Lab](https://systemslibrarian.github.io/crypto-lab-ckks-lab/) — computing without learning
-  the plaintext, the opposite direction from FE.
-- [Paillier Gate](https://systemslibrarian.github.io/crypto-lab-paillier-gate/) — the cryptosystem
-  behind ALS16's DCR-based inner-product scheme, which evaluates inner products modulo `N = pq`
-  rather than as bounded integers.
+<!-- BEGIN GENERATED RELATED DEMOS -->
 
-## Primary Sources
+- [ElGamal Plain](https://systemslibrarian.github.io/crypto-lab-elgamal-plain/)
+- [Attribute Gate](https://systemslibrarian.github.io/crypto-lab-attribute-gate/)
+- [Paillier Gate](https://systemslibrarian.github.io/crypto-lab-paillier-gate/)
+- [Curve Lens](https://systemslibrarian.github.io/crypto-lab-curve-lens/)
+- [FHE Arena](https://systemslibrarian.github.io/crypto-lab-fhe-arena/)
+- [CKKS Lab](https://systemslibrarian.github.io/crypto-lab-ckks-lab/)
 
-- **Cross the authorization line, Ask one question, Decode, Accumulate, and Challenge.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” *Lecture Notes in Computer Science*, 2015, pp. 733–751. [doi:10.1007/978-3-662-46447-2_33](https://doi.org/10.1007/978-3-662-46447-2_33) — the DDH construction, correctness equation and selective-security boundary. Catalog `EP2015-0017`.
-- **Cross the authorization line.** Shweta Agrawal, Benoît Libert and Damien Stehlé, “Fully Secure Functional Encryption for Inner Products, from Standard Assumptions,” *Lecture Notes in Computer Science*, 2016, pp. 333–362. [doi:10.1007/978-3-662-53015-3_12](https://doi.org/10.1007/978-3-662-53015-3_12) — later adaptive constructions rather than a stronger proof of ABDP15. Catalog `EP2015-0608`.
-- **Cross the authorization line.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Better Security for Functional Encryption for Inner Product Evaluations,” *IACR Cryptology ePrint Archive*, Report 2016/011, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/011) — the original authors' generic adaptive-security follow-up. Catalog `EP2016-0011`.
-- **Ask one question, Accumulate, and Challenge.** Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” *Lecture Notes in Computer Science*, 2011, pp. 253–273. [doi:10.1007/978-3-642-19571-6_16](https://doi.org/10.1007/978-3-642-19571-6_16) — the definitions separating permitted outputs from what remains hidden. Catalog `EP2010-0543`.
-- **Decode and Evidence.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley and F. Valsorda, “The ristretto255 and decaf448 Groups,” RFC 9496, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496) — the concrete group encodings and Appendix A vectors. Catalog `CL18998`.
-
-DOI metadata was checked on 13 December 2026. The page and Challenge card render from
-`src/reading.ts`; this README list preserves the same first-use order.
+<!-- END GENERATED RELATED DEMOS -->
 
 ## Build & Verify
 
@@ -302,7 +307,7 @@ pinned to an A.1 encoding or reached by negation.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `npm test` (Vitest) | **194** | RFC 9496 A.1/A.2/A.3 KATs, ABDP15 correctness, BSGS boundaries and cost law, exact rational and mod-ℓ algebra, reconstruction, master-secret recovery, Challenge contract and reading pins, rank refusal, full-vector recovery by basis keys, and candidate generation across **all 15 key subsets and all 24 request orders** |
+| `npm test` (Vitest) | **196** | RFC 9496 A.1/A.2/A.3 KATs, ABDP15 correctness, BSGS boundaries and cost law, exact rational and mod-ℓ algebra, reconstruction, master-secret recovery, Challenge contract and reading pins, rank refusal, full-vector recovery by basis keys, and candidate generation across **all 15 key subsets and all 24 request orders** |
 | `e2e/claims.spec.ts` | **34** | invariants 1–9 rendered on the page, by independent re-derivation; the staged-decrypt state machine and its stale-answer guard; the measured cost chart vs the closed form; every stage-3 request order; the issuance gate; §4.1d negative claim; `[hidden]` probe; URL/back-forward navigation; retirement and no-op guards |
 | Challenge + reading browser specs | **4** | shared panel/order/release pins, lazy runtime and deep links; exact recovery and lifecycle; production axe scan; visible pinned Further reading order |
 | `e2e/a11y.spec.ts` | **2** | the axe WCAG 2.1 A/AA gate across ~40 driven states — including every disclosure, opened by clicking its summary — at desktop and 380px |

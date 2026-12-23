@@ -1,0 +1,69 @@
+[
+  {
+    "label": "Cross the authorization line, Ask one question, Decode the bounded answer, Watch knowledge accumulate, Challenge",
+    "citation": "Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751.",
+    "doi": "10.1007/978-3-662-46447-2_33",
+    "catalogId": "EP2015-0017",
+    "checkedUtc": "2026-12-13",
+    "note": "Cross the authorization line: The construction makes each functional key a linear equation in the master secret, so a basis of keys determines that secret. Ask one question: The DDH-based construction defines the inner-product scheme and the one-functional-key answer shown in this stage. Decode the bounded answer: The decryption equation first yields a group element and then requires a bounded discrete-log recovery of the integer answer. Watch knowledge accumulate: The selective game restricts requested functions to equal outputs on both challenge messages; independent outputs can still determine the message. Challenge: The construction and its correctness equation explain why four basis functional keys reveal all four encrypted coordinates."
+  },
+  {
+    "label": "Watch knowledge accumulate, Challenge",
+    "citation": "Shashank Agrawal, Shweta Agrawal, Saikrishna Badrinarayanan, Abishek Kumarasubramanian, Manoj Prabhakaran and Amit Sahai, “On the Practical Security of Inner Product Functional Encryption,” Lecture Notes in Computer Science, 2015, pp. 777–798.",
+    "doi": "10.1007/978-3-662-46447-2_35",
+    "catalogId": "CL16746",
+    "checkedUtc": "2026-12-23",
+    "note": "Watch knowledge accumulate: A study of how secure inner-product functional encryption is in practice, as its title says, from the same proceedings as the construction; read it beside this stage, where each issued key’s answer narrows the set of plaintexts still consistent with what was released. Challenge: Your program is the simplest case of that question: four independent authorized answers recover the whole encrypted vector."
+  },
+  {
+    "label": "Cross the authorization line",
+    "citation": "Shweta Agrawal, Benoît Libert and Damien Stehlé, “Fully Secure Functional Encryption for Inner Products, from Standard Assumptions,” Lecture Notes in Computer Science, 2016, pp. 333–362.",
+    "doi": "10.1007/978-3-662-53015-3_12",
+    "catalogId": "EP2015-0608",
+    "checkedUtc": "2026-12-13",
+    "note": "Cross the authorization line: The later constructions provide adaptive security without turning this selective construction into an adaptive one."
+  },
+  {
+    "label": "Cross the authorization line",
+    "citation": "Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Better Security for Functional Encryption for Inner Product Evaluations,” IACR Cryptology ePrint Archive, Report 2016/011, 2016.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2016/011",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "Published as IACR Cryptology ePrint Archive Report 2016/011, which carries no DOI; OpenAlex lists the work with no DOI (only a HAL copy), so the ePrint record is linked.",
+    "catalogId": "EP2016-0011",
+    "checkedUtc": "2026-12-13",
+    "note": "Cross the authorization line: The original authors’ follow-up gives generic adaptive constructions under several assumptions; it replaces rather than re-proves this construction."
+  },
+  {
+    "label": "Ask one question, Watch knowledge accumulate, Challenge",
+    "citation": "Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273.",
+    "doi": "10.1007/978-3-642-19571-6_16",
+    "catalogId": "EP2010-0543",
+    "checkedUtc": "2026-12-13",
+    "note": "Ask one question: The security definitions distinguish permitted function outputs from information the scheme is meant to hide. Watch knowledge accumulate: The general framework explains why the released functions, rather than an informal one-answer slogan, define what is authorized. Challenge: The definitions keep the result scoped to authorized functionality rather than mislabeling full reconstruction as a proof break."
+  },
+  {
+    "label": "Decode the bounded answer",
+    "citation": "John M. Pollard, “Monte Carlo Methods for Index Computation (mod p),” Mathematics of Computation, vol. 32, no. 143, 1978, pp. 918–924.",
+    "doi": "10.1090/s0025-5718-1978-0491431-9",
+    "catalogId": "CL18614",
+    "checkedUtc": "2026-12-23",
+    "note": "Decode the bounded answer: Pollard’s second method, which he describes as catching kangaroos, computes a discrete logarithm modulo a prime that is known to lie in an interval of width W in about the square root of W operations, though without complete certainty of success: the square-root cost this stage measures for baby-step giant-step."
+  },
+  {
+    "label": "Decode the bounded answer, Evidence",
+    "citation": "H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley and F. Valsorda, “The ristretto255 and decaf448 Groups,” RFC 9496, 2023.",
+    "doi": "10.17487/RFC9496",
+    "catalogId": "CL18998",
+    "checkedUtc": "2026-12-13",
+    "note": "Decode the bounded answer: Appendix A supplies the concrete group encodings and vectors that pin the lab’s ristretto255 arithmetic. Evidence: Use the published encoding and map vectors to audit the concrete group layer separately from the locally derived IPFE fixtures."
+  },
+  {
+    "label": "Evidence",
+    "citation": "Fabrice Benhamouda, Florian Bourse and Helger Lipmaa, “CCA-Secure Inner-Product Functional Encryption from Projective Hash Functions,” Lecture Notes in Computer Science, 2017, pp. 36–66.",
+    "doi": "10.1007/978-3-662-54388-7_2",
+    "catalogId": "EP2017-0038",
+    "checkedUtc": "2026-12-23",
+    "note": "Evidence: An inner-product functional encryption scheme secure against chosen-ciphertext attacks, built from projective hash functions, as its title says; read it after the negative claim here, where this lab’s chosen-plaintext-secure scheme lets anyone combine two ciphertexts into a valid ciphertext of their sum while no check fails."
+  }
+]

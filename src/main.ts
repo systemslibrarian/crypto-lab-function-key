@@ -48,7 +48,6 @@ import {
   type StageId,
 } from './ui/state';
 import { mountFunctionKeyChallenge } from './student-challenge';
-import { readingSectionMarkup } from './reading';
 
 const state: LabState = makeState();
 const searcher = new DlogSearcher();
@@ -457,9 +456,6 @@ function wireStages(): void {
  * ------------------------------------------------------------------ */
 
 function boot(): void {
-  const reading = document.getElementById('lecture-reading');
-  if (!reading) throw new Error('Further reading mount point is missing.');
-  reading.innerHTML = readingSectionMarkup();
   paintScenario();
   wireNav();
   wireScenario();

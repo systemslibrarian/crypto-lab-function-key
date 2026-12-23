@@ -12,7 +12,6 @@ import {
   CHALLENGE_QUERY_LIMIT,
   createFunctionKeyRecoveryChallenge,
 } from './challenge/vector-recovery';
-import { withReading } from './reading';
 
 export const PYTHON_STARTER = starter;
 export const PYTHON_BASIS_RECOVERY = solution;
@@ -31,7 +30,7 @@ const exercise: StudentExercise<Uint8Array> = {
     explanation:
       `Recovery success is the fraction of fresh ${CHALLENGE_DIMENSION}-coordinate IPFE ciphertexts for which the returned signed bytes equal the encrypted vector and agree with every issued functional result. A no-query uniform guess succeeds with probability 19⁻⁴.`,
   },
-  card: withReading('challenge', {
+  card: {
     construction:
       'A fresh four-coordinate vector encrypted by the lab’s ABDP15 inner-product construction over ristretto255.',
     game:
@@ -40,7 +39,18 @@ const exercise: StudentExercise<Uint8Array> = {
       `${CHALLENGE_QUERY_LIMIT} counted functional-key requests and one free info call. Invalid and duplicate requests consume their documented call before validation or return.`,
     predict:
       'The four standard-basis queries should recover every fresh vector exactly. A fixed four-byte answer should almost always fail.',
-  }),
+    // The card's reading notes and links, as the shared withReadingNotes helper wrote them
+    // before the Further reading list moved to src/reading.json (both papers are listed
+    // there for the Challenge).
+    notes: [
+      'Read: Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751. The construction and its correctness equation explain why four basis functional keys reveal all four encrypted coordinates.',
+      'Read: Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273. The definitions keep the result scoped to authorized functionality rather than mislabeling full reconstruction as a proof break.',
+    ],
+    links: [
+      { href: 'https://doi.org/10.1007/978-3-662-46447-2_33', label: 'Abdalla et al. (2015), via its DOI' },
+      { href: 'https://doi.org/10.1007/978-3-642-19571-6_16', label: 'Boneh, Sahai and Waters (2011), via its DOI' },
+    ],
+  },
   starter: 'async function attack(_oracle) { return new Uint8Array(4); }',
   python: {
     starter,
