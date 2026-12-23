@@ -382,6 +382,12 @@ body {
   scroll-margin-top: 5rem;
 }
 
+/* The Challenge callout, a #challenge address and a #share= link scroll to #challenge itself,
+   which sits 1rem inside its panel: the same place as a tab click, with the heading in view. */
+#challenge {
+  scroll-margin-top: 6rem;
+}
+
 .panel:focus {
   outline: none;
 }

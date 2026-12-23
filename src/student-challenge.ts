@@ -20,31 +20,30 @@ const exercise: StudentExercise<Uint8Array> = {
   id: 'function-key-vector-recovery',
   label: 'Recover the encrypted vector',
   description:
-    'Choose four authorized linear questions whose answers determine every coordinate of the hidden vector.',
+    'Choose up to four vectors y whose answers tell you every coordinate of the encrypted vector x.',
   inputHint:
-    'Return exactly four bytes in coordinate order. Each byte is one signed two’s-complement coordinate from −9 through 9.',
+    'Return exactly four bytes, one per coordinate, in order. A coordinate c becomes the byte c & 0xFF: 0 to 9 stay the same, and −1 to −9 become 255 to 247.',
   apiHint:
-    'def recover(oracle) calls info() once; request(y) accepts four integer coefficients from −9 through 9 and returns the exact integer inner product.',
+    'recover(oracle) may call oracle.info() once. oracle.request(y) takes a list of four whole numbers from −9 through 9 and returns the inner product of x and y. Return four bytes, one per coordinate.',
   metric: {
     kind: 'recovery',
     explanation:
-      `Recovery success is the fraction of fresh ${CHALLENGE_DIMENSION}-coordinate IPFE ciphertexts for which the returned signed bytes equal the encrypted vector and agree with every issued functional result. A no-query uniform guess succeeds with probability 19⁻⁴.`,
+      `Success rate is the share of fresh games in which the ${CHALLENGE_DIMENSION} returned coordinates are exactly the encrypted vector x (and so also agree with every answer that request() gave). A guess with no request wins with probability 19⁻⁴, about 1 in 130,000.`,
   },
   card: {
     construction:
-      'A fresh four-coordinate vector encrypted by the lab’s ABDP15 inner-product construction over ristretto255.',
+      'A fresh vector x with four whole-number coordinates, encrypted with this lab’s ABDP15 inner-product functional encryption over ristretto255.',
     game:
-      'Request authorized functional keys, receive their exact decrypted inner products, and recover the whole encrypted vector.',
+      'request(y) asks the authority for a functional key for your vector y. The lab decrypts the ciphertext with that key and gives you only one number: the inner product x₁y₁ + x₂y₂ + x₃y₃ + x₄y₄. After your requests, return x.',
     budget:
-      `${CHALLENGE_QUERY_LIMIT} counted functional-key requests and one free info call. Invalid and duplicate requests consume their documented call before validation or return.`,
+      `${CHALLENGE_QUERY_LIMIT} calls to request(y) and 1 call to info(). Each y is a list of four whole numbers from −9 through 9. A repeated y still uses one of the ${CHALLENGE_QUERY_LIMIT} requests. An invalid y, a fifth request or a second info() call ends the game as an error.`,
     predict:
-      'The four standard-basis queries should recover every fresh vector exactly. A fixed four-byte answer should almost always fail.',
-    // The card's reading notes and links, as the shared withReadingNotes helper wrote them
-    // before the Further reading list moved to src/reading.json (both papers are listed
-    // there for the Challenge).
+      'If your program sends the same vector y four times, how many coordinates of x can it be sure of? What changes when no one of the four vectors can be made from the others?',
+    // The card's reading notes and links. Both papers are also in Further reading
+    // (src/reading.json), with the same note for the Challenge.
     notes: [
-      'Read: Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751. The construction and its correctness equation explain why four basis functional keys reveal all four encrypted coordinates.',
-      'Read: Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273. The definitions keep the result scoped to authorized functionality rather than mislabeling full reconstruction as a proof break.',
+      'Read: Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751. The construction and its correctness equation show that decrypting with the key for y gives exactly the inner product of x and y: the one number that each request returns here.',
+      'Read: Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273. Their definition: a functional key lets its holder learn one function of the encrypted data and nothing else. So recovering x from four answers uses the keys as issued; it does not break the scheme.',
     ],
     links: [
       { href: 'https://doi.org/10.1007/978-3-662-46447-2_33', label: 'Abdalla et al. (2015), via its DOI' },
@@ -55,15 +54,15 @@ const exercise: StudentExercise<Uint8Array> = {
   python: {
     starter,
     apiHint:
-      'def recover(oracle) -> bytes returns exactly four signed one-byte coordinates in two’s-complement order.',
+      'def recover(oracle) -> bytes: oracle.info() (at most once) returns the settings; oracle.request(y) takes a list of four whole numbers from −9 through 9 and returns the inner product of x and y. Return bytes(c & 0xFF for c in coordinates).',
   },
   worked: {
     source: 'async function attack(_oracle) { return new Uint8Array(4); }',
     pythonSource: solution,
-    title: 'Ask for the four coordinate projections',
-    prediction: 'Exact recovery on every fresh four-coordinate trial.',
+    title: 'Ask for one coordinate at a time',
+    prediction: 'Every game is won: 10 of 10.',
     explanation:
-      'A standard-basis vector selects one coordinate, so four independent authorized answers determine all four coordinates. This is the functionality releasing what the authority approved, not an attack on the selective-security theorem.',
+      'The vector y = (1, 0, 0, 0) gives the answer x₁·1 + x₂·0 + x₃·0 + x₄·0 = x₁. In the same way (0, 1, 0, 0), (0, 0, 1, 0) and (0, 0, 0, 1) give x₂, x₃ and x₄. Any four vectors of which no one can be made from the others would also work: four such equations in four unknowns have exactly one solution. Nothing here breaks the encryption. The authority gave out enough keys to reveal x. The fix is a rule for the authority, not a new cipher: refuse the key that would complete such a set of four, as the issuance gate in “Cross the authorization line” does. With only three such answers, part of x stays unknown and the program must guess.',
   },
   createGame: () => createFunctionKeyRecoveryChallenge(),
 };
@@ -76,26 +75,27 @@ export function mountFunctionKeyChallenge(panel: HTMLElement): StudentWorkspace 
     level: 'Advanced',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Recover all four coordinates of a fresh encrypted vector using at most four authorized functional keys.',
+    goal: 'Recover all four coordinates of a fresh encrypted vector with at most four functional keys.',
     intro:
-      'A functional key reveals one chosen inner product and nothing is hidden about that answer. Enough independent answers can determine the entire input. Your program chooses the questions, and the lab measures whether their answers recover the fresh encrypted vector exactly.',
+      'The lab encrypts a vector x with four whole-number coordinates. A functional key for a vector y lets its holder learn one number from the ciphertext and nothing else: the inner product x₁y₁ + x₂y₂ + x₃y₃ + x₄y₄. Your program chooses up to four vectors y and gets the inner product for each one. Can it work out the whole vector x from these answers?',
     rules:
-      'Each trial samples a fresh vector with coordinates from −9 through 9, a fresh master secret and fresh encryption randomness. Call info() at most once and request() at most four times, then return exactly four signed bytes. The checker requires exact vector equality and consistency with every answer the oracle issued; malformed calls, wrong return types, exceptions and timeouts fail closed.',
+      'Every game draws a fresh vector x with coordinates from −9 through 9, a fresh master secret and fresh encryption randomness. Your program may call info() once and request(y) up to four times. Then it returns four bytes, one per coordinate. You win a game when the four coordinates are exactly x; the checker also confirms that they agree with every answer that request() gave. An invalid vector, a fifth request, a second info() call, a wrong return type, an exception or a timeout ends the game as an error, never as a win.',
     runtimeHint:
-      'Every trial receives a fresh Python namespace and fresh IPFE state. Python runs in an isolated worker with an external deadline; a timeout terminates it and a later Run starts clean.',
+      'Each game runs your program again from the start against a new game. Python runs in a separate worker. A game that takes longer than 4 seconds is stopped, and the next run starts clean.',
     traceHint:
-      'The transcript contains only the public contract, requested coefficient vectors and their functional outputs. It never prints the hidden vector before scoring.',
+      'The record of the last game shows the info() result and each vector y that your program sent, with its answer. It never shows the encrypted vector x.',
     languages: ['python'],
     classroom: {
       title: 'A classroom experiment',
       steps: [
-        'Choose a coefficient vector that isolates the first coordinate.',
-        'Repeat for each remaining coordinate without exceeding four requests.',
-        'Encode negative coordinates as signed one-byte two’s-complement values.',
-        'Explain why this is authorized disclosure rather than a break of ABDP15 security.',
+        'Predict: how many coordinates of x can one request reveal? Which vector y makes the answer equal to x₁?',
+        'Write recover(oracle) so that its four requests give four different coordinates, and run 10 games.',
+        'Change the program to send the same y four times. Predict the success rate, then measure it.',
+        'Check the byte encoding by hand: the coordinate −3 must become the byte 253 (−3 & 0xFF).',
+        'Discuss: why is this the authority giving x away, and not a break of the scheme? Which key should the authority refuse?',
       ],
       handIn:
-        'Submit your Python program, completed run identifier and successes, plus one sentence connecting four independent inner products to full vector recovery.',
+        'Hand in your Python program, the exported experiment JSON of a completed 10-game run, and two sentences: why four such inner products determine x, and which key the authority should have refused.',
     },
     defaultTrials: 10,
     maxTrials: 20,

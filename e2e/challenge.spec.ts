@@ -11,6 +11,20 @@ const NEGATIVE = `def recover(oracle) -> bytes:
     return bytes([127, 127, 127, 127])
 `;
 
+// The worked solution with its idea removed: the same key (1, 0, 0, 0) four times.
+const CONTROL = SOLUTION.replace('basis[index] = 1', 'basis[0] = 1');
+
+async function runError(page: Page, source: string): Promise<string> {
+  await page.locator('#student-code').fill(source);
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', {
+    timeout: 240_000,
+  });
+  await expect(page.locator('#student-completed')).toHaveText('0');
+  return (await page.locator('#student-state').textContent()) ?? '';
+}
+
 async function runBatch(page: Page, source: string, trials: number): Promise<number> {
   await page.locator('#student-code').fill(source);
   await page.locator('#student-trials').fill(String(trials));
@@ -87,6 +101,49 @@ test.describe('Python Function Key vector-recovery Challenge', () => {
       timeout: 240_000,
     });
     await expect(page.locator('#student-state')).toContainText('must return bytes');
+  });
+
+  test('the control with one key four times loses, and each broken rule ends the game in plain words', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('./#challenge');
+    expect(CONTROL).not.toBe(SOLUTION);
+    // The control returns (x1, x1, x1, x1): it wins only when all four coordinates are equal,
+    // probability 19^-3 per game. Two or more wins in 10 games has probability below 1e-6.
+    expect(await runBatch(page, CONTROL, 10)).toBeLessThanOrEqual(1);
+    await expect(page.locator('#student-trial')).toContainText(/Vector recovery rejected|Encrypted vector recovered/);
+
+    const basis = '[oracle.request([1 if i == j else 0 for j in range(4)]) for i in range(4)]';
+    expect(await runError(page, 'def recover(oracle) -> bytes:\n    oracle.request([10, 0, 0, 0])\n    return bytes(4)\n'))
+      .toContain('coordinate 0 must be from -9 through 9');
+    expect(await runError(page, 'def recover(oracle) -> bytes:\n    oracle.request([1, 0, 0])\n    return bytes(4)\n'))
+      .toContain('needs a list of exactly 4 integers');
+    expect(await runError(page, `def recover(oracle) -> bytes:\n    xs = ${basis}\n    try:\n        oracle.request([0, 0, 0, 0])\n    except Exception:\n        pass\n    return bytes(v & 0xFF for v in xs)\n`))
+      .toContain('Over budget: this game allows 4 oracle calls');
+    expect(await runError(page, 'def recover(oracle) -> bytes:\n    oracle.info()\n    oracle.info()\n    return bytes(4)\n'))
+      .toContain('at most 1 calls');
+    expect(await runError(page, 'def recover(oracle) -> bytes:\n    return bytes(5)\n'))
+      .toContain('must be exactly 4 bytes, but you sent 5');
+    expect(await runError(page, 'def recover(oracle) -> bytes:\n    return [248, 3, 0, 9]\n'))
+      .toContain('must return bytes');
+  });
+
+  test('a Challenge link lands with the Challenge heading below the sticky site header', async ({ page }) => {
+    const landing = async (): Promise<void> => {
+      await expect(page.locator('#challenge h2').first()).toBeVisible();
+      await expect.poll(async () => page.evaluate(() => {
+        const bar = document.querySelector('.cl-topbar')!.getBoundingClientRect();
+        const heading = document.querySelector('#challenge h2')!.getBoundingClientRect();
+        return heading.top >= bar.bottom && heading.bottom <= innerHeight;
+      })).toBe(true);
+    };
+    await page.goto('.');
+    await page.locator('.challenge-callout a').click();
+    await landing();
+    for (const anchor of ['challenge', 'student-adversary']) {
+      await page.goto('about:blank');
+      await page.goto(`./#${anchor}`);
+      await landing();
+    }
   });
 
   test('Challenge and Further reading have zero axe violations in the production build', async ({ page }) => {

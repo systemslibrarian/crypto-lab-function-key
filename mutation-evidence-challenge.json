@@ -1,102 +1,138 @@
 {
-  "recordedAt": "2026-12-14T12:53:09.171Z",
+  "recordedAt": "2026-12-23T16:42:31.459Z",
   "source": "src/challenge/vector-recovery.ts",
   "baselinePassed": true,
-  "baselineArtifactSha256": "ff1af5ab4477d7861c73f079da1dbc7e8aa1df2eba4425560694dd6856eef9f7",
-  "sourceSha256": "5b4968c448dbe3a5934536c455a26f5acab98eca5cdaa6e56f77aca4d767f85a",
+  "baselineArtifactSha256": "a56614f7045ea65efe532e337684152a988c2d59c092895fc9f31b8b27810e66",
+  "sourceSha256": "940afe611eaada539160b0c35716caa727fc3406d8400561fe0f7784f3f5a9f7",
   "mutations": [
     {
       "name": "dimension changed",
       "owner": "pins the dimension, ranges and call limits",
-      "mutantArtifactSha256": "edb49354971ccce8d9284b1b0c6b4e5b80dbfd2092f20cadcfa37dbe4d3fa265",
+      "mutantArtifactSha256": "a0b96f18d8d013a4404372572c09adec736af5b62ae72649a976e737d6b36f75",
       "killed": true
     },
     {
       "name": "query budget enlarged",
       "owner": "pins the dimension, ranges and call limits",
-      "mutantArtifactSha256": "c2d507d5cc603505d0beb03ba20e73c944fbf391e7521cd3f871a41fe11705ce",
+      "mutantArtifactSha256": "d45a69fce6c69f9de0babc17132d07c6c0a51b1477765d255614b57da14bfa55",
       "killed": true
     },
     {
       "name": "public budget enlarged",
       "owner": "pins the dimension, ranges and call limits",
-      "mutantArtifactSha256": "b1c76a8c3f8ab54feda2cb0bbc6eb9bcd813dc1d2c0b62a6cf9648ac24ee1b33",
+      "mutantArtifactSha256": "873b35ae36eaaf74894f08a697f9dfdf0492473dc213094fb19bb1fd1e56c98c",
       "killed": true
     },
     {
       "name": "discrete-log bound reduced",
       "owner": "pins the dimension, ranges and call limits",
-      "mutantArtifactSha256": "07fb32c91b770b5e8aff04317100c5f6aa87a6abf2f764bf1594058ec5003931",
+      "mutantArtifactSha256": "e277708f28d3fd9edacfc517f6c566abdb754c8569e8a4f32e89db3edcf1a931",
       "killed": true
     },
     {
       "name": "vector length validation inverted",
       "owner": "independently reproduces every shared inner-product fixture through IPFE",
-      "mutantArtifactSha256": "120b9ea5397271df6a08dfdc771e6e6f51fde990b00459679c4e53bedabce1c5",
+      "mutantArtifactSha256": "fc0610d65677ab3122010edb36b07aa829cd61baec04e7563e541ba601d9e2ca",
       "killed": true
     },
     {
       "name": "integer validation bypassed",
       "owner": "charges invalid and duplicate requests before validation and enforces both budgets",
-      "mutantArtifactSha256": "2ab4c8749f26b8d5d41d0010dd2b07b2fccc47693f334478a587214d2978767d",
+      "mutantArtifactSha256": "1689c9912fe01a9e71025ad6d7b495680cdb9db08a1f435a75eaaa9b2c68fbe7",
       "killed": true
     },
     {
       "name": "lower coefficient accepted",
       "owner": "charges invalid and duplicate requests before validation and enforces both budgets",
-      "mutantArtifactSha256": "7684808ad43a2e92e194d6a27c456abe7b1b407d4b21bbab44634a5e27eb6728",
+      "mutantArtifactSha256": "de87d0ef5693ba0b664ccce306cceb2b8a422441bfb4e8f54741a973378af2a2",
       "killed": true
     },
     {
       "name": "upper coefficient accepted",
       "owner": "charges invalid and duplicate requests before validation and enforces both budgets",
-      "mutantArtifactSha256": "9e3f75da27b87a5f5cac6e8cdb66ab2008f3864aa82a770675763fc0be442b5a",
+      "mutantArtifactSha256": "5737215d739d80a48b7cacd0787940824cf8e3d68e612836aec1abc6a2ca1108",
       "killed": true
     },
     {
       "name": "plaintext shortcut substituted for IPFE",
       "owner": "keeps request answers on the real bounded IPFE path",
-      "mutantArtifactSha256": "c8fe6f1bb04226e9611b5ee2b609bcae38433326a08195535945cdb5757bc65d",
+      "mutantArtifactSha256": "f5f970d29c7a71964203f97b1af3a10d295ccfc9d0d46c03ce5c99f16bd1c83a",
       "killed": true
     },
     {
       "name": "bounded decryption refusal removed",
       "owner": "keeps request answers on the real bounded IPFE path",
-      "mutantArtifactSha256": "b6def6a2cf82abd46c5b5058a0c114d354130f3aa83f0c2485f23f5c01b9e524",
+      "mutantArtifactSha256": "c2a98b7cb602c0579dc565d181d02db88d613f8c4fada5e20254f29b7513e08e",
       "killed": true
     },
     {
       "name": "range predicate removed from win",
       "owner": "checks each win condition fail closed",
-      "mutantArtifactSha256": "f1e2c0ecf93e2fc42fb32db903697c25e71c18f4b36479fadd7af70eb100e93a",
+      "mutantArtifactSha256": "8c0f58c3622c73d645ccb30d504e70a49a2ad1ed34689f4b046582e8d9f3a0ac",
       "killed": true
     },
     {
       "name": "exact-vector predicate removed from win",
       "owner": "checks each win condition fail closed",
-      "mutantArtifactSha256": "8db982fb2e3dce48ab3dfe4c0c4f4fffea7cfbc85873c3f30296a5ab08cee737",
+      "mutantArtifactSha256": "8861210668532b6e4c78c3c7adea76dd5f9db7a6f10c9c25c80d4049c8b42c48",
       "killed": true
     },
     {
       "name": "issued-result consistency removed from win",
       "owner": "checks each win condition fail closed",
-      "mutantArtifactSha256": "250c29c267715beab72798eec0b6d655966c7ad3b24eebf92b800faca31acc87",
+      "mutantArtifactSha256": "4d71f97efb95908c87e6bad9b21a0a535d4874bab705ea66eac7296890f5f0a5",
       "killed": true
     },
     {
       "name": "three-byte answer accepted",
       "owner": "rejects malformed results, info arguments and invalid entropy",
-      "mutantArtifactSha256": "50938c82422d6c18d8d21757ab2046ae7a06ca5955dfbc361bd492978bd426ff",
+      "mutantArtifactSha256": "35bca7fdf496e41e074a39e2f17a0aa1bcf002cc8ccc787659be94e60ff23744",
       "killed": true
     },
     {
       "name": "nonempty info argument accepted",
       "owner": "rejects malformed results, info arguments and invalid entropy",
-      "mutantArtifactSha256": "1e4343cd98322925c2fe191e80d6286fa89430cb03d0f560e5f4f5b06656eb8b",
+      "mutantArtifactSha256": "089ddc31d313f74af822c051dc3ded1e79a0926b1eb03e8218d143e1c80bfc65",
+      "killed": true
+    },
+    {
+      "name": "info leaks the hidden vector",
+      "owner": "info discloses only the public contract",
+      "mutantArtifactSha256": "53864d68279151082ddd62efc37d7054b2a561303ee8440837fb6dea4ee9f273",
+      "killed": true
+    },
+    {
+      "name": "coordinate rejection sampling removed",
+      "owner": "draws every coordinate uniformly from -9 through 9 by rejection sampling",
+      "mutantArtifactSha256": "f4064f00f4cddb05779cab2e24e8495773039f8bbfb2ad41abf50c4933d7073b",
+      "killed": true
+    },
+    {
+      "name": "live coordinates fixed",
+      "owner": "makes every live game fresh: new coordinates and new scalars from crypto randomness",
+      "mutantArtifactSha256": "75fff2b2229ba6cb4bec70452b4a5e3cf84266a958c53c60b1e48a591760db35",
+      "killed": true
+    },
+    {
+      "name": "live scalars fixed",
+      "owner": "makes every live game fresh: new coordinates and new scalars from crypto randomness",
+      "mutantArtifactSha256": "c5a0a91744a800d53eba7c741509d806779b064a91d17b74382e06c6ba0e7ef8",
+      "killed": true
+    },
+    {
+      "name": "range explanation shown for a wrong vector",
+      "owner": "explains each failed condition in plain words",
+      "mutantArtifactSha256": "3ee74504550ea9b63818bb6caac9e89f30ae03bd386661ab6694e69a3d581931",
+      "killed": true
+    },
+    {
+      "name": "exact match compares only the first coordinate",
+      "owner": "a control with the same key four times loses, and its game says why",
+      "mutantArtifactSha256": "08acfe43396766c6323671cadffbfc98156b024c73d1f3fc11ce9e74ee3287dd",
       "killed": true
     }
   ],
   "restored": true,
-  "restoredArtifactSha256": "ff1af5ab4477d7861c73f079da1dbc7e8aa1df2eba4425560694dd6856eef9f7",
+  "restoredArtifactSha256": "a56614f7045ea65efe532e337684152a988c2d59c092895fc9f31b8b27810e66",
   "allKilled": true
 }

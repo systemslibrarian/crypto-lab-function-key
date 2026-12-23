@@ -5,7 +5,7 @@
     "doi": "10.1007/978-3-662-46447-2_33",
     "catalogId": "EP2015-0017",
     "checkedUtc": "2026-12-13",
-    "note": "Cross the authorization line: The construction makes each functional key a linear equation in the master secret, so a basis of keys determines that secret. Ask one question: The DDH-based construction defines the inner-product scheme and the one-functional-key answer shown in this stage. Decode the bounded answer: The decryption equation first yields a group element and then requires a bounded discrete-log recovery of the integer answer. Watch knowledge accumulate: The selective game restricts requested functions to equal outputs on both challenge messages; independent outputs can still determine the message. Challenge: The construction and its correctness equation explain why four basis functional keys reveal all four encrypted coordinates."
+    "note": "Cross the authorization line: The construction makes each functional key a linear equation in the master secret, so a basis of keys determines that secret. Ask one question: The DDH-based construction defines the inner-product scheme and the one-functional-key answer shown in this stage. Decode the bounded answer: The decryption equation first yields a group element and then requires a bounded discrete-log recovery of the integer answer. Watch knowledge accumulate: The selective game restricts requested functions to equal outputs on both challenge messages; independent outputs can still determine the message. Challenge: The construction and its correctness equation show that decrypting with the key for y gives exactly the inner product of x and y: the one number that each request returns here."
   },
   {
     "label": "Watch knowledge accumulate, Challenge",
@@ -40,7 +40,7 @@
     "doi": "10.1007/978-3-642-19571-6_16",
     "catalogId": "EP2010-0543",
     "checkedUtc": "2026-12-13",
-    "note": "Ask one question: The security definitions distinguish permitted function outputs from information the scheme is meant to hide. Watch knowledge accumulate: The general framework explains why the released functions, rather than an informal one-answer slogan, define what is authorized. Challenge: The definitions keep the result scoped to authorized functionality rather than mislabeling full reconstruction as a proof break."
+    "note": "Ask one question: The security definitions distinguish permitted function outputs from information the scheme is meant to hide. Watch knowledge accumulate: The general framework explains why the released functions, rather than an informal one-answer slogan, define what is authorized. Challenge: Their definition: a functional key lets its holder learn one function of the encrypted data and nothing else. So recovering x from four answers uses the keys as issued; it does not break the scheme."
   },
   {
     "label": "Decode the bounded answer",

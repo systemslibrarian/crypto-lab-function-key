@@ -81,13 +81,18 @@ about, and no stage depends on a control hidden in another one.
 **Evidence** — the seeded fixtures (including one that is wrong on purpose), the ABE/IPFE/FHE
 comparison, the honesty panel, and the negative claim with its exhibit.
 
-**Challenge** — write `recover(oracle) -> bytes` in Python. Each fresh trial encrypts a uniformly
-sampled four-coordinate vector with fresh ABDP15 setup and encryption randomness. The program may
-request four bounded functional keys; each answer is produced by the real KeyDer/Decrypt path and
-its bounded discrete log. Returning the four exact signed one-byte coordinates wins only when they
-also agree with every issued inner product. Four basis queries recover every trial; a no-query
-uniform guess wins with probability `19^-4`. That is authorized functionality revealing the input,
-not a break of the selective-security theorem.
+**Challenge** — write `recover(oracle) -> bytes` in Python. Each fresh game encrypts a uniformly
+sampled four-coordinate vector (coordinates from −9 through 9, drawn with `crypto.getRandomValues`)
+with fresh ABDP15 setup and encryption randomness. The program may call `info()` once and
+`request(y)` four times, each `y` a list of four integers from −9 through 9; each answer is produced
+by the real KeyDer/Decrypt path and its bounded discrete log. The program returns four bytes, one
+per coordinate (`c & 0xFF`), and wins when they are exactly the encrypted vector and agree with every
+answer it was given. An invalid `y`, a fifth request, a second `info()` call or a wrong return type
+ends the game as an error, never a win. Predicted results: four basis queries recover every game;
+the control that sends the same key four times wins only when all four coordinates are equal
+(`19^-3` per game); a guess with no request wins with probability `19^-4`. That is authorized
+functionality revealing the input, not a break of the selective-security theorem; the fix is the
+issuance rule of stage 4, which refuses the key that completes a basis.
 
 The visible **Further reading** section after the exhibits pins eight sources and names the
 stages each one supports: ABDP15 and a study of its practical security from the same proceedings,
@@ -222,7 +227,7 @@ npm run test:claims  # the claims suite -- does the page tell the truth
 npm run test:e2e     # functional flows, desktop + mobile viewport
 npm run test:e2e:all # everything Playwright runs
 npm run test:challenge           # Python runtime, exact recovery, reading, axe
-npm run test:challenge-mutations # 15 production-artifact Challenge mutations
+npm run test:challenge-mutations # 21 production-artifact Challenge mutations
 python3 -m unittest discover -s python/tests
 node scripts/make-og.mjs   # regenerate public/og.png (uses the installed Chromium)
 ```
@@ -233,9 +238,13 @@ serves what is already in `dist/`, so the build is in front of the server delibe
 a failing build leaves the previous good bundle in place and the whole suite passes green against
 source that no longer compiles.
 
-The downloadable `python/` kit has no third-party dependencies. It contains the mirrored oracle,
-CLI game runner, shared fixture, starter, disclosed basis-vector solution and eight unit tests.
-Run `python3 python/run_game.py python/solutions/basis_recovery.py --trials 10` to reproduce the
+The downloadable `python/` kit needs Python 3.10 or newer and nothing else. It contains the
+mirrored game (`oracle.py`: the page's limits, checks, error order and messages), a game runner
+that runs the student's program in a separate Python process with only `info` and `request` (as on
+the page, the first broken rule ends the game even when the program catches the error, and a game
+may take 4 seconds), the shared fixture, the starter, the worked solution and 26 unit tests, which
+`npm test` also runs (`src/python-kit.test.ts`). Run
+`python3 python/run_game.py python/solutions/basis_recovery.py --trials 10` to reproduce the
 browser contract locally.
 
 ## Further Reading
@@ -244,11 +253,11 @@ browser contract locally.
 
 The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
-- **Cross the authorization line, Ask one question, Decode the bounded answer, Watch knowledge accumulate, Challenge.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751. [doi:10.1007/978-3-662-46447-2_33](https://doi.org/10.1007/978-3-662-46447-2_33). Cross the authorization line: The construction makes each functional key a linear equation in the master secret, so a basis of keys determines that secret. Ask one question: The DDH-based construction defines the inner-product scheme and the one-functional-key answer shown in this stage. Decode the bounded answer: The decryption equation first yields a group element and then requires a bounded discrete-log recovery of the integer answer. Watch knowledge accumulate: The selective game restricts requested functions to equal outputs on both challenge messages; independent outputs can still determine the message. Challenge: The construction and its correctness equation explain why four basis functional keys reveal all four encrypted coordinates.
+- **Cross the authorization line, Ask one question, Decode the bounded answer, Watch knowledge accumulate, Challenge.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Simple Functional Encryption Schemes for Inner Products,” Lecture Notes in Computer Science, 2015, pp. 733–751. [doi:10.1007/978-3-662-46447-2_33](https://doi.org/10.1007/978-3-662-46447-2_33). Cross the authorization line: The construction makes each functional key a linear equation in the master secret, so a basis of keys determines that secret. Ask one question: The DDH-based construction defines the inner-product scheme and the one-functional-key answer shown in this stage. Decode the bounded answer: The decryption equation first yields a group element and then requires a bounded discrete-log recovery of the integer answer. Watch knowledge accumulate: The selective game restricts requested functions to equal outputs on both challenge messages; independent outputs can still determine the message. Challenge: The construction and its correctness equation show that decrypting with the key for y gives exactly the inner product of x and y: the one number that each request returns here.
 - **Watch knowledge accumulate, Challenge.** Shashank Agrawal, Shweta Agrawal, Saikrishna Badrinarayanan, Abishek Kumarasubramanian, Manoj Prabhakaran and Amit Sahai, “On the Practical Security of Inner Product Functional Encryption,” Lecture Notes in Computer Science, 2015, pp. 777–798. [doi:10.1007/978-3-662-46447-2_35](https://doi.org/10.1007/978-3-662-46447-2_35). Watch knowledge accumulate: A study of how secure inner-product functional encryption is in practice, as its title says, from the same proceedings as the construction; read it beside this stage, where each issued key’s answer narrows the set of plaintexts still consistent with what was released. Challenge: Your program is the simplest case of that question: four independent authorized answers recover the whole encrypted vector.
 - **Cross the authorization line.** Shweta Agrawal, Benoît Libert and Damien Stehlé, “Fully Secure Functional Encryption for Inner Products, from Standard Assumptions,” Lecture Notes in Computer Science, 2016, pp. 333–362. [doi:10.1007/978-3-662-53015-3_12](https://doi.org/10.1007/978-3-662-53015-3_12). Cross the authorization line: The later constructions provide adaptive security without turning this selective construction into an adaptive one.
 - **Cross the authorization line.** Michel Abdalla, Florian Bourse, Angelo De Caro and David Pointcheval, “Better Security for Functional Encryption for Inner Product Evaluations,” IACR Cryptology ePrint Archive, Report 2016/011, 2016. [Official source (no DOI)](https://eprint.iacr.org/2016/011). Cross the authorization line: The original authors’ follow-up gives generic adaptive constructions under several assumptions; it replaces rather than re-proves this construction.
-- **Ask one question, Watch knowledge accumulate, Challenge.** Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273. [doi:10.1007/978-3-642-19571-6_16](https://doi.org/10.1007/978-3-642-19571-6_16). Ask one question: The security definitions distinguish permitted function outputs from information the scheme is meant to hide. Watch knowledge accumulate: The general framework explains why the released functions, rather than an informal one-answer slogan, define what is authorized. Challenge: The definitions keep the result scoped to authorized functionality rather than mislabeling full reconstruction as a proof break.
+- **Ask one question, Watch knowledge accumulate, Challenge.** Dan Boneh, Amit Sahai and Brent Waters, “Functional Encryption: Definitions and Challenges,” Lecture Notes in Computer Science, 2011, pp. 253–273. [doi:10.1007/978-3-642-19571-6_16](https://doi.org/10.1007/978-3-642-19571-6_16). Ask one question: The security definitions distinguish permitted function outputs from information the scheme is meant to hide. Watch knowledge accumulate: The general framework explains why the released functions, rather than an informal one-answer slogan, define what is authorized. Challenge: Their definition: a functional key lets its holder learn one function of the encrypted data and nothing else. So recovering x from four answers uses the keys as issued; it does not break the scheme.
 - **Decode the bounded answer.** John M. Pollard, “Monte Carlo Methods for Index Computation (mod p),” Mathematics of Computation, vol. 32, no. 143, 1978, pp. 918–924. [doi:10.1090/s0025-5718-1978-0491431-9](https://doi.org/10.1090/s0025-5718-1978-0491431-9). Decode the bounded answer: Pollard’s second method, which he describes as catching kangaroos, computes a discrete logarithm modulo a prime that is known to lie in an interval of width W in about the square root of W operations, though without complete certainty of success: the square-root cost this stage measures for baby-step giant-step.
 - **Decode the bounded answer, Evidence.** H. de Valence, J. Grigg, M. Hamburg, I. Lovecruft, G. Tankersley and F. Valsorda, “The ristretto255 and decaf448 Groups,” RFC 9496, 2023. [doi:10.17487/RFC9496](https://doi.org/10.17487/RFC9496). Decode the bounded answer: Appendix A supplies the concrete group encodings and vectors that pin the lab’s ristretto255 arithmetic. Evidence: Use the published encoding and map vectors to audit the concrete group layer separately from the locally derived IPFE fixtures.
 - **Evidence.** Fabrice Benhamouda, Florian Bourse and Helger Lipmaa, “CCA-Secure Inner-Product Functional Encryption from Projective Hash Functions,” Lecture Notes in Computer Science, 2017, pp. 36–66. [doi:10.1007/978-3-662-54388-7_2](https://doi.org/10.1007/978-3-662-54388-7_2). Evidence: An inner-product functional encryption scheme secure against chosen-ciphertext attacks, built from projective hash functions, as its title says; read it after the negative claim here, where this lab’s chosen-plaintext-secure scheme lets anyone combine two ciphertexts into a valid ciphertext of their sum while no check fails.
@@ -307,9 +316,9 @@ pinned to an A.1 encoding or reached by negation.
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `npm test` (Vitest) | **196** | RFC 9496 A.1/A.2/A.3 KATs, ABDP15 correctness, BSGS boundaries and cost law, exact rational and mod-ℓ algebra, reconstruction, master-secret recovery, Challenge contract and reading pins, rank refusal, full-vector recovery by basis keys, and candidate generation across **all 15 key subsets and all 24 request orders** |
+| `npm test` (Vitest) | **204** | RFC 9496 A.1/A.2/A.3 KATs, ABDP15 correctness, BSGS boundaries and cost law, exact rational and mod-ℓ algebra, reconstruction, master-secret recovery, Challenge contract, fresh randomness and reading pins, the Python kit's own tests, rank refusal, full-vector recovery by basis keys, and candidate generation across **all 15 key subsets and all 24 request orders** |
 | `e2e/claims.spec.ts` | **34** | invariants 1–9 rendered on the page, by independent re-derivation; the staged-decrypt state machine and its stale-answer guard; the measured cost chart vs the closed form; every stage-3 request order; the issuance gate; §4.1d negative claim; `[hidden]` probe; URL/back-forward navigation; retirement and no-op guards |
-| Challenge + reading browser specs | **4** | shared panel/order/release pins, lazy runtime and deep links; exact recovery and lifecycle; production axe scan; visible pinned Further reading order |
+| Challenge + reading browser specs | **6** | shared panel/order/release pins, lazy runtime and deep links; exact recovery and lifecycle; the one-key-four-times control and every broken rule's message; Challenge links landing below the sticky header; production axe scan; visible pinned Further reading order |
 | `e2e/a11y.spec.ts` | **2** | the axe WCAG 2.1 A/AA gate across ~40 driven states — including every disclosure, opened by clicking its summary — at desktop and 380px |
 | `e2e/flows.spec.ts` | **16 × 2** | one functional scenario per stage, plus a responsiveness budget at the maximum bound and a layout check at 390/768/1440px, at desktop and on a mobile viewport |
 

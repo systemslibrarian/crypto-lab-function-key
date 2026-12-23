@@ -28,6 +28,11 @@ const winOwner = 'checks each win condition fail closed';
 const pathOwner = 'keeps request answers on the real bounded IPFE path';
 const budgetOwner = 'charges invalid and duplicate requests before validation and enforces both budgets';
 const schemaOwner = 'rejects malformed results, info arguments and invalid entropy';
+const infoOwner = 'info discloses only the public contract';
+const samplingOwner = 'draws every coordinate uniformly from -9 through 9 by rejection sampling';
+const freshOwner = 'makes every live game fresh: new coordinates and new scalars from crypto randomness';
+const explainOwner = 'explains each failed condition in plain words';
+const controlOwner = 'a control with the same key four times loses, and its game says why';
 
 const mutations = [
   ['dimension changed', 'export const CHALLENGE_DIMENSION = 4;', 'export const CHALLENGE_DIMENSION = 3;', contractOwner],
@@ -74,6 +79,17 @@ const mutations = [
     "if (!noArgument) throw new TypeError('Call oracle.info() with no argument.');",
     "if (false && !noArgument) throw new TypeError('Call oracle.info() with no argument.');",
     schemaOwner,
+  ],
+  ['info leaks the hidden vector', 'result_encoding: CHALLENGE_RESULT_ENCODING,', 'result_encoding: hidden.join(),', infoOwner],
+  ['coordinate rejection sampling removed', 'return byte < ceiling ? ENTRY_MIN + byte % width : null;', 'return byte < ceiling + 9 ? ENTRY_MIN + byte % width : null;', samplingOwner],
+  ['live coordinates fixed', 'coordinate: uniformCoordinate,', 'coordinate: () => 0,', freshOwner],
+  ['live scalars fixed', 'nextScalar: randomScalar,', 'nextScalar: () => 1n,', freshOwner],
+  ['range explanation shown for a wrong vector', 'detail: !evaluation.inRange', 'detail: !evaluation.exact', explainOwner],
+  [
+    'exact match compares only the first coordinate',
+    'return left.length === right.length && left.every((value, index) => value === right[index]);',
+    'return left.length === right.length && left[0] === right[0];',
+    controlOwner,
   ],
 ];
 

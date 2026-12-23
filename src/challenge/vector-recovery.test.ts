@@ -7,13 +7,18 @@ import {
   CHALLENGE_DLOG_BOUND,
   CHALLENGE_PUBLIC_LIMIT,
   CHALLENGE_QUERY_LIMIT,
+  CHALLENGE_RESULT_ENCODING,
   answerMatchesIssuedKeys,
   buildRecoveryInstance,
+  coordinateFromByte,
   createFunctionKeyRecoveryChallenge,
   decodeSignedCoordinates,
   encodeSignedCoordinates,
   evaluateRecovery,
   exactVector,
+  explainRecovery,
+  uniformCoordinate,
+  webEntropy,
   type ChallengeEntropy,
 } from './vector-recovery';
 
@@ -167,5 +172,104 @@ describe('Function Key vector-recovery Challenge contract', () => {
       coordinate: () => -10,
       nextScalar: () => 1n,
     })).toThrow(/outside the documented range/);
+  });
+
+  it('info discloses only the public contract', async () => {
+    const game = createFunctionKeyRecoveryChallenge(fixtureEntropy());
+    expect(await game.oracles.info([])).toEqual({
+      n: 4,
+      coordinate_min: -9,
+      coordinate_max: 9,
+      query_limit: 4,
+      result_encoding: CHALLENGE_RESULT_ENCODING,
+    });
+    expect(CHALLENGE_RESULT_ENCODING).toBe(
+      'n bytes, one per coordinate in order; a negative coordinate c is the byte c + 256 (c & 0xFF)',
+    );
+  });
+
+  it('draws every coordinate uniformly from -9 through 9 by rejection sampling', () => {
+    expect(coordinateFromByte(0)).toBe(-9);
+    expect(coordinateFromByte(9)).toBe(0);
+    expect(coordinateFromByte(18)).toBe(9);
+    expect(coordinateFromByte(19)).toBe(-9);
+    expect(coordinateFromByte(246)).toBe(9);
+    for (const byte of [247, 250, 255]) expect(coordinateFromByte(byte)).toBeNull();
+    const counts = new Map<number, number>();
+    for (let byte = 0; byte < 256; byte += 1) {
+      const value = coordinateFromByte(byte);
+      if (value !== null) counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+    expect([...counts.keys()].sort((a, b) => a - b)).toEqual(
+      Array.from({ length: 19 }, (_, index) => index - 9),
+    );
+    expect(new Set(counts.values())).toEqual(new Set([13]));
+  });
+
+  it('makes every live game fresh: new coordinates and new scalars from crypto randomness', () => {
+    const vectors = new Set<string>();
+    for (let game = 0; game < 12; game += 1) {
+      const instance = buildRecoveryInstance();
+      for (const value of instance.hidden) {
+        expect(Number.isInteger(value) && value >= ENTRY_MIN && value <= ENTRY_MAX).toBe(true);
+      }
+      vectors.add(instance.hidden.join(','));
+    }
+    // Two given games share a vector with probability 19^-4. Among 12 games there are 66
+    // pairs, so even one repeat has probability below 66 / 19^4 (about 0.0005); this check
+    // needs three repeats to fail.
+    expect(vectors.size).toBeGreaterThanOrEqual(10);
+    const coordinates = Array.from({ length: 400 }, () => uniformCoordinate());
+    expect(new Set(coordinates).size).toBeGreaterThanOrEqual(15);
+    const fresh = Array.from({ length: 400 }, () => webEntropy.coordinate());
+    expect(new Set(fresh).size).toBeGreaterThanOrEqual(15);
+    const scalars = new Set(Array.from({ length: 8 }, () => webEntropy.nextScalar()));
+    expect(scalars.size).toBe(8);
+    for (const scalar of scalars) expect(scalar).toBeGreaterThan(2n ** 256n);
+  });
+
+  it('explains each failed condition in plain words', () => {
+    expect(explainRecovery({ inRange: true, exact: true, consistent: true, won: true }, 3)).toEqual({
+      title: 'Encrypted vector recovered',
+      detail: 'All four coordinates match this game\'s encrypted vector and every answer that request() gave. The program used 3 of 4 requests.',
+    });
+    expect(explainRecovery({ inRange: false, exact: false, consistent: false, won: false }, 0)).toEqual({
+      title: 'Vector recovery rejected',
+      detail: 'Every returned byte must stand for a coordinate from -9 through 9 (the bytes 0 to 9 and 247 to 255).',
+    });
+    expect(explainRecovery({ inRange: true, exact: false, consistent: false, won: false }, 4).detail)
+      .toBe('The four returned coordinates are not this game\'s encrypted vector.');
+    expect(explainRecovery({ inRange: true, exact: true, consistent: false, won: false }, 4).detail)
+      .toBe('The returned vector does not agree with at least one answer that request() gave.');
+  });
+
+  it('a control with the same key four times loses, and its game says why', async () => {
+    const game = createFunctionKeyRecoveryChallenge(fixtureEntropy());
+    const values: number[] = [];
+    for (let call = 0; call < CHALLENGE_QUERY_LIMIT; call += 1) {
+      values.push(await game.oracles.request([1, 0, 0, 0]) as number);
+    }
+    expect(values).toEqual([-8, -8, -8, -8]);
+    const outcome = await game.finish(game.parseResult(encodeSignedCoordinates(values)));
+    expect(outcome).toMatchObject({
+      won: false,
+      title: 'Vector recovery rejected',
+      detail: 'The four returned coordinates are not this game\'s encrypted vector.',
+      record: { requests: 4, coordinates_in_range: true, exact_vector: false, consistent_with_issued_keys: true },
+    });
+
+    const outside = createFunctionKeyRecoveryChallenge(fixtureEntropy());
+    await expect(outside.finish(outside.parseResult(Uint8Array.from([127, 127, 127, 127]))))
+      .resolves.toMatchObject({ won: false, record: { coordinates_in_range: false } });
+  });
+
+  it('ends the game after a caught error, so a later answer is never judged', async () => {
+    const game = createFunctionKeyRecoveryChallenge(fixtureEntropy());
+    for (let call = 0; call < CHALLENGE_QUERY_LIMIT; call += 1) {
+      await game.oracles.request([0, 0, 0, 0]);
+    }
+    await expect(game.oracles.request([1, 0, 0, 0])).rejects.toThrow(/Over budget/);
+    await expect(game.finish(game.parseResult(encodeSignedCoordinates(fixture.hidden))))
+      .rejects.toThrow(/ended/);
   });
 });

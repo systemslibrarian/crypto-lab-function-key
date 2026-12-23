@@ -19,6 +19,9 @@ export const CHALLENGE_DIMENSION = 4;
 export const CHALLENGE_QUERY_LIMIT = 4;
 export const CHALLENGE_PUBLIC_LIMIT = 1;
 export const CHALLENGE_DLOG_BOUND = BigInt(CHALLENGE_DIMENSION * ENTRY_MAX * ENTRY_MAX);
+/** The text info() shows for result_encoding; the Python kit returns the same text. */
+export const CHALLENGE_RESULT_ENCODING =
+  'n bytes, one per coordinate in order; a negative coordinate c is the byte c + 256 (c & 0xFF)';
 
 export interface ChallengeEntropy extends ScalarSource {
   coordinate(): number;
@@ -39,30 +42,38 @@ export interface RecoveryInstance {
   readonly issued: readonly { readonly y: readonly number[]; readonly value: number }[];
 }
 
-function uniformCoordinate(): number {
+/** Map one random byte to a coordinate, or null when the byte must be drawn again.
+ * Only the first 19 * 13 = 247 byte values are used, so every coordinate from
+ * -9 through 9 is equally likely (rejection sampling, no modulo bias). */
+export function coordinateFromByte(byte: number): number | null {
   const width = ENTRY_MAX - ENTRY_MIN + 1;
   const ceiling = Math.floor(256 / width) * width;
+  return byte < ceiling ? ENTRY_MIN + byte % width : null;
+}
+
+export function uniformCoordinate(): number {
   for (;;) {
-    const candidate = crypto.getRandomValues(new Uint8Array(1))[0]!;
-    if (candidate < ceiling) return ENTRY_MIN + candidate % width;
+    const coordinate = coordinateFromByte(crypto.getRandomValues(new Uint8Array(1))[0]!);
+    if (coordinate !== null) return coordinate;
   }
 }
 
-function randomScalar(): bigint {
+export function randomScalar(): bigint {
   const bytes = crypto.getRandomValues(new Uint8Array(64));
   let value = 0n;
   for (const byte of bytes) value = (value << 8n) | BigInt(byte);
   return value;
 }
 
-const webEntropy: ChallengeEntropy = {
+/** The live games' entropy: crypto.getRandomValues for every coordinate and scalar. */
+export const webEntropy: ChallengeEntropy = {
   coordinate: uniformCoordinate,
   nextScalar: randomScalar,
 };
 
 function parseVector(raw: unknown): number[] {
   if (!Array.isArray(raw) || raw.length !== CHALLENGE_DIMENSION) {
-    throw new TypeError(`oracle.request(y) needs an array of exactly ${CHALLENGE_DIMENSION} coordinates.`);
+    throw new TypeError(`oracle.request(y) needs a list of exactly ${CHALLENGE_DIMENSION} integers.`);
   }
   return raw.map((entry, index) => {
     if (typeof entry !== 'number' || !Number.isInteger(entry)) {
@@ -108,6 +119,27 @@ export interface RecoveryEvaluation {
   readonly won: boolean;
 }
 
+/** The title and the plain-words reason that the student sees after a game. */
+export function explainRecovery(
+  evaluation: RecoveryEvaluation,
+  requestsUsed: number,
+): { readonly title: string; readonly detail: string } {
+  if (evaluation.won) {
+    return {
+      title: 'Encrypted vector recovered',
+      detail: `All four coordinates match this game's encrypted vector and every answer that request() gave. The program used ${requestsUsed} of ${CHALLENGE_QUERY_LIMIT} requests.`,
+    };
+  }
+  return {
+    title: 'Vector recovery rejected',
+    detail: !evaluation.inRange
+      ? `Every returned byte must stand for a coordinate from ${ENTRY_MIN} through ${ENTRY_MAX} (the bytes 0 to 9 and 247 to 255).`
+      : !evaluation.exact
+        ? 'The four returned coordinates are not this game\'s encrypted vector.'
+        : 'The returned vector does not agree with at least one answer that request() gave.',
+  };
+}
+
 /** Keep every acceptance condition explicit so each one has an isolated
  * Tier-A mutation owner. Synthetic unit transcripts can make consistency
  * independent of equality even though an honest oracle normally cannot. */
@@ -139,7 +171,7 @@ export function buildRecoveryInstance(entropy: ChallengeEntropy = webEntropy): R
       coordinate_min: ENTRY_MIN,
       coordinate_max: ENTRY_MAX,
       query_limit: CHALLENGE_QUERY_LIMIT,
-      result_encoding: 'n signed one-byte coordinates in two\'s-complement order',
+      result_encoding: CHALLENGE_RESULT_ENCODING,
     },
     request(raw: unknown): number {
       const y = parseVector(raw);
@@ -178,27 +210,17 @@ export function createFunctionKeyRecoveryChallenge(
     },
     parseResult(raw: unknown): Uint8Array {
       if (!(raw instanceof Uint8Array)) {
-        throw new TypeError('recover(oracle) must return bytes containing four signed coordinates.');
+        throw new TypeError('recover(oracle) must return bytes: exactly four bytes, one per coordinate.');
       }
       return readBytes(raw, 'recover(oracle) result', { exact: CHALLENGE_DIMENSION });
     },
     judge(answer, log): KitJudgement {
       const recovered = decodeSignedCoordinates(answer);
-      const { inRange, exact, consistent, won } = evaluateRecovery(
-        recovered,
-        instance.hidden,
-        instance.issued,
-      );
+      const evaluation = evaluateRecovery(recovered, instance.hidden, instance.issued);
+      const { inRange, exact, consistent, won } = evaluation;
       return {
         won,
-        title: won ? 'Encrypted vector recovered' : 'Vector recovery rejected',
-        detail: won
-          ? `All four signed coordinates match the fresh encrypted vector and every issued functional result. The program used ${instance.issued.length} of ${CHALLENGE_QUERY_LIMIT} requests.`
-          : !inRange
-            ? `Every returned signed byte must decode to a coordinate from ${ENTRY_MIN} through ${ENTRY_MAX}.`
-            : !exact
-              ? 'The four returned coordinates do not equal this trial\'s encrypted vector.'
-              : 'The returned vector is inconsistent with at least one functional result issued to the program.',
+        ...explainRecovery(evaluation, instance.issued.length),
         record: {
           dimension: CHALLENGE_DIMENSION,
           requests: instance.issued.length,
